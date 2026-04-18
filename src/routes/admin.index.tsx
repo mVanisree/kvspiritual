@@ -725,7 +725,7 @@ function ProductsEditor() {
     const { error } = await supabase.from("products").update({
       image_url: imgs[0], image_urls: imgs,
       title: p.title, description: p.description,
-      feedback: p.feedback ?? "", rating: p.rating,
+      feedback: p.feedback ?? "", rating: (p.rating ?? null) as number,
       whatsapp_number: p.whatsapp_number?.trim() || null,
       whatsapp_message: p.whatsapp_message?.trim() || null,
       sort_order: p.sort_order,
@@ -739,9 +739,10 @@ function ProductsEditor() {
   };
   const add = async () => {
     const { error } = await supabase.from("products").insert({
-      image_url: "", image_urls: [], title: "New Product",
+      title: "New Product",
       description: "Short product description…",
-      feedback: "", rating: null, sort_order: items.length + 1,
+      image_urls: [],
+      sort_order: items.length + 1,
     });
     if (error) setErr(error.message); else reload();
   };
