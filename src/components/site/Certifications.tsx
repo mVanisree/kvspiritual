@@ -45,6 +45,21 @@ export function Certifications({ items }: { items: Certification[] }) {
             </div>
           ))}
         </div>
+
+        <div className="mx-auto mt-12 max-w-2xl space-y-2 text-center">
+          <p
+            className="font-display text-base font-semibold gold-text-grad sm:text-lg"
+            style={{ textShadow: "0 0 24px oklch(0.78 0.14 85 / 0.45)" }}
+          >
+            Government Recognized · Internationally Certified · Legally Licensed
+          </p>
+          <p
+            className="font-display text-lg text-gold sm:text-xl"
+            style={{ textShadow: "0 0 18px oklch(0.78 0.14 85 / 0.35)" }}
+          >
+            మీ healing journey మాతో 100% safe &amp; trusted 🙏
+          </p>
+        </div>
       </div>
     </section>
   );
