@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
+import logo from "@/assets/kv-logo.jpeg";
 
 const links = [
   { href: "#about", label: "About" },
@@ -30,11 +31,13 @@ export function Header() {
           : "bg-transparent"
       }`}
     >
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3 sm:px-8">
         <a href="#top" className="flex items-center gap-2 group">
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gold-grad text-[oklch(0.18_0.05_280)] font-display text-lg font-bold shadow-glow-gold">
-            ॐ
-          </span>
+          <img
+            src={logo}
+            alt="KV Spiritual"
+            className="h-11 w-11 rounded-full object-cover ring-2 ring-gold/40 shadow-glow-gold"
+          />
           <span className="font-display text-xl font-semibold tracking-wide text-white">
             KV <span className="gold-text-grad">Spiritual</span>
           </span>

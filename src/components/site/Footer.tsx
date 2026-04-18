@@ -1,15 +1,20 @@
 import type { ContactInfo } from "@/lib/queries";
 import { Link } from "@tanstack/react-router";
+import logo from "@/assets/kv-logo.jpeg";
 
-export function Footer({ contact }: { contact: ContactInfo | null }) {
+export function Footer({
+  contact,
+  trustText,
+}: {
+  contact: ContactInfo | null;
+  trustText: string | null;
+}) {
   return (
     <footer className="bg-[oklch(0.11_0.04_280)] text-white/70">
       <div className="mx-auto grid max-w-7xl gap-10 px-6 py-16 sm:px-8 md:grid-cols-3">
         <div>
           <div className="flex items-center gap-2">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gold-grad text-[oklch(0.18_0.05_280)] font-display text-lg font-bold">
-              ॐ
-            </span>
+            <img src={logo} alt="KV Spiritual" className="h-11 w-11 rounded-full object-cover ring-1 ring-gold/40" />
             <span className="font-display text-xl font-semibold text-white">
               KV <span className="gold-text-grad">Spiritual</span>
             </span>
@@ -28,6 +33,7 @@ export function Footer({ contact }: { contact: ContactInfo | null }) {
               ["#problems", "Problems We Solve"],
               ["#services", "Services"],
               ["#testimonials", "Testimonials"],
+              ["#video-testimonials", "Video Stories"],
               ["#contact", "Contact"],
             ].map(([h, l]) => (
               <li key={h}>
@@ -52,8 +58,8 @@ export function Footer({ contact }: { contact: ContactInfo | null }) {
         </div>
       </div>
 
-      <div className="border-t border-white/10 py-6 text-center text-xs text-white/40">
-        © {new Date().getFullYear()} KV Spiritual · Crafted with devotion 🙏
+      <div className="border-t border-white/10 py-6 text-center text-xs text-white/50">
+        {trustText ?? "© KV Spiritual · MSME Reg. · ISO Cert. · AP Labour Licensed · Proddatur"}
       </div>
     </footer>
   );
