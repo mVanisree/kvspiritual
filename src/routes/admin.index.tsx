@@ -105,6 +105,7 @@ function Notice({ msg, kind = "ok" }: { msg: string; kind?: "ok" | "err" }) {
 function AboutEditor() {
   const [data, setData] = useState<AboutContent | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [msg, setMsg] = useState(""); const [err, setErr] = useState("");
 
   useEffect(() => {
@@ -113,6 +114,24 @@ function AboutEditor() {
       setLoaded(true);
     });
   }, []);
+
+  const uploadPhoto = async (file: File) => {
+    setErr(""); setMsg("");
+    if (!file.type.startsWith("image/")) { setErr("Please select an image file."); return; }
+    if (file.size > 5 * 1024 * 1024) { setErr("Image must be under 5MB."); return; }
+    setUploading(true);
+    try {
+      const ext = file.name.split(".").pop() || "jpg";
+      const path = `about/${Date.now()}.${ext}`;
+      const { error: upErr } = await supabase.storage.from("site-images").upload(path, file, { upsert: false });
+      if (upErr) { setErr(upErr.message); return; }
+      const { data: { publicUrl } } = supabase.storage.from("site-images").getPublicUrl(path);
+      setData((d) => (d ? { ...d, photo_url: publicUrl } : d));
+      setMsg("Photo uploaded ✓");
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const save = async () => {
     if (!data) return;
@@ -151,12 +170,36 @@ function AboutEditor() {
                onChange={(e) => setData({ ...data, founder_name: e.target.value })} />
       </div>
       <div>
-        <label className={labelCls}>Photo URL</label>
-        <input className={inputCls + " mt-1"} value={data.photo_url ?? ""}
-               onChange={(e) => setData({ ...data, photo_url: e.target.value })} />
-        {data.photo_url && (
-          <img src={data.photo_url} alt="" className="mt-3 h-32 w-32 rounded-xl border border-border object-cover" />
-        )}
+        <label className={labelCls}>Founder Photo</label>
+        <div className="mt-2 flex flex-wrap items-center gap-3">
+          {data.photo_url && (
+            <div className="relative h-28 w-28 overflow-hidden rounded-xl border border-border">
+              <img src={data.photo_url} alt="" className="h-full w-full object-cover" />
+              <button
+                type="button"
+                onClick={() => setData({ ...data, photo_url: null })}
+                className="absolute right-1 top-1 rounded-full bg-black/60 p-1 text-white hover:bg-destructive"
+                aria-label="Remove photo"
+              >
+                <X size={12} />
+              </button>
+            </div>
+          )}
+          <label className="flex h-28 w-28 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-border text-xs text-muted-foreground hover:border-gold hover:text-gold">
+            {uploading ? "Uploading…" : (<><Upload size={16} /> {data.photo_url ? "Replace" : "Upload"}</>)}
+            <input
+              type="file"
+              accept="image/*"
+              className="hidden"
+              disabled={uploading}
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) uploadPhoto(f);
+                e.target.value = "";
+              }}
+            />
+          </label>
+        </div>
       </div>
       <div>
         <label className={labelCls}>Description</label>
@@ -250,16 +293,36 @@ function CoursesEditor() {
 function TestimonialsEditor() {
   const [items, setItems] = useState<Testimonial[]>([]);
   const [msg, setMsg] = useState(""); const [err, setErr] = useState("");
+  const [uploadingId, setUploadingId] = useState<string | null>(null);
   const reload = () => fetchTestimonials().then(setItems);
   useEffect(() => { reload(); }, []);
 
   const update = (id: string, patch: Partial<Testimonial>) =>
     setItems((arr) => arr.map((x) => (x.id === id ? { ...x, ...patch } : x)));
 
+  const uploadPhoto = async (id: string, file: File) => {
+    setErr(""); setMsg("");
+    if (!file.type.startsWith("image/")) { setErr("Please select an image file."); return; }
+    if (file.size > 5 * 1024 * 1024) { setErr("Image must be under 5MB."); return; }
+    setUploadingId(id);
+    try {
+      const ext = file.name.split(".").pop() || "jpg";
+      const path = `testimonials/${id}/${Date.now()}.${ext}`;
+      const { error: upErr } = await supabase.storage.from("site-images").upload(path, file, { upsert: false });
+      if (upErr) { setErr(upErr.message); return; }
+      const { data: { publicUrl } } = supabase.storage.from("site-images").getPublicUrl(path);
+      update(id, { photo_url: publicUrl });
+      setMsg("Photo uploaded ✓");
+    } finally {
+      setUploadingId(null);
+    }
+  };
+
   const save = async (t: Testimonial) => {
     setMsg(""); setErr("");
     const { error } = await supabase.from("testimonials").update({
-      name: t.name, location: t.location, message: t.message, rating: t.rating, sort_order: t.sort_order,
+      name: t.name, location: t.location, message: t.message, rating: t.rating,
+      photo_url: t.photo_url, sort_order: t.sort_order,
     }).eq("id", t.id);
     if (error) setErr(error.message); else setMsg("Saved ✓");
   };
@@ -278,7 +341,7 @@ function TestimonialsEditor() {
 
   return (
     <div className="space-y-5">
-      <div className="flex justify-between">
+      <div className="flex flex-wrap justify-between gap-3">
         <Notice msg={msg} /> <Notice msg={err} kind="err" />
         <button onClick={add} className={btnPrimary}><Plus size={14} /> Add Testimonial</button>
       </div>
@@ -287,25 +350,58 @@ function TestimonialsEditor() {
           No testimonials yet. Click "Add Testimonial" to create the first one.
         </div>
       )}
-      {items.map((t) => (
-        <div key={t.id} className={cardCls}>
-          <div className="grid gap-4 sm:grid-cols-3">
-            <div><label className={labelCls}>Name</label><input className={inputCls + " mt-1"} value={t.name} onChange={(e) => update(t.id, { name: e.target.value })} /></div>
-            <div><label className={labelCls}>Location</label><input className={inputCls + " mt-1"} value={t.location ?? ""} onChange={(e) => update(t.id, { location: e.target.value })} /></div>
-            <div><label className={labelCls}>Rating (optional, 1-5)</label><input type="number" min={0} max={5} className={inputCls + " mt-1"} value={t.rating ?? ""} placeholder="—" onChange={(e) => update(t.id, { rating: e.target.value === "" ? null : Math.max(1, Math.min(5, +e.target.value)) })} /></div>
-            <div className="sm:col-span-3"><label className={labelCls}>Message (optional)</label><textarea rows={4} className={inputCls + " mt-1"} value={t.message ?? ""} onChange={(e) => update(t.id, { message: e.target.value })} /></div>
+      {items.map((t) => {
+        const isUp = uploadingId === t.id;
+        return (
+          <div key={t.id} className={cardCls}>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div className="sm:col-span-3">
+                <label className={labelCls}>Photo (optional)</label>
+                <div className="mt-2 flex flex-wrap items-center gap-3">
+                  {t.photo_url && (
+                    <div className="relative h-20 w-20 overflow-hidden rounded-full border border-border">
+                      <img src={t.photo_url} alt="" className="h-full w-full object-cover" />
+                      <button
+                        type="button"
+                        onClick={() => update(t.id, { photo_url: null })}
+                        className="absolute right-0 top-0 rounded-full bg-black/60 p-0.5 text-white hover:bg-destructive"
+                        aria-label="Remove photo"
+                      >
+                        <X size={10} />
+                      </button>
+                    </div>
+                  )}
+                  <label className="flex h-20 w-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-full border-2 border-dashed border-border text-[10px] text-muted-foreground hover:border-gold hover:text-gold">
+                    {isUp ? "…" : (<><Upload size={14} /> {t.photo_url ? "Replace" : "Upload"}</>)}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      disabled={isUp}
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) uploadPhoto(t.id, f);
+                        e.target.value = "";
+                      }}
+                    />
+                  </label>
+                </div>
+              </div>
+              <div><label className={labelCls}>Name</label><input className={inputCls + " mt-1"} value={t.name} onChange={(e) => update(t.id, { name: e.target.value })} /></div>
+              <div><label className={labelCls}>Location</label><input className={inputCls + " mt-1"} value={t.location ?? ""} onChange={(e) => update(t.id, { location: e.target.value })} /></div>
+              <div><label className={labelCls}>Rating (optional, 1-5)</label><input type="number" min={0} max={5} className={inputCls + " mt-1"} value={t.rating ?? ""} placeholder="—" onChange={(e) => update(t.id, { rating: e.target.value === "" ? null : Math.max(1, Math.min(5, +e.target.value)) })} /></div>
+              <div className="sm:col-span-3"><label className={labelCls}>Message (optional)</label><textarea rows={4} className={inputCls + " mt-1"} value={t.message ?? ""} onChange={(e) => update(t.id, { message: e.target.value })} /></div>
+            </div>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button onClick={() => save(t)} className={btnPrimary}><Save size={14} /> Save</button>
+              <button onClick={() => remove(t.id)} className={btnDanger}><Trash2 size={12} /> Delete</button>
+            </div>
           </div>
-          <div className="mt-4 flex gap-2">
-            <button onClick={() => save(t)} className={btnPrimary}><Save size={14} /> Save</button>
-            <button onClick={() => remove(t.id)} className={btnDanger}><Trash2 size={12} /> Delete</button>
-          </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }
-
-/* ============ Problems ============ */
 
 function ProblemsEditor() {
   const [cats, setCats] = useState<ProblemCategory[]>([]);
