@@ -162,7 +162,7 @@ function CoursesEditor() {
 
   const save = async (c: Course) => {
     setMsg(""); setErr("");
-    if (!c.price?.trim()) return setErr("Actual price is required.");
+    if (!c.price?.trim()) { setErr("Actual price is required."); return; }
     const { error } = await supabase.from("courses").update({
       level: c.level, tier: c.tier, name: c.name, duration: c.duration,
       price: c.price, strike_price: c.strike_price?.trim() ? c.strike_price : null,
