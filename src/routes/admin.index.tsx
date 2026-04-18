@@ -3,14 +3,12 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import {
   fetchAbout, fetchContact, fetchCourses, fetchProblemCategories, fetchProblems, fetchTestimonials,
-  type AboutContent, type ContactInfo, type Course, type Problem, type ProblemCategory, type Testimonial,
-} from "@/lib/queries";
-import { Plus, Trash2, Save, KeyRound, Star, Upload, X } from "lucide-react";
-import {
   fetchVideoTestimonials, fetchCertifications, fetchSetting, fetchProducts,
   toEmbedUrl,
+  type AboutContent, type ContactInfo, type Course, type Problem, type ProblemCategory, type Testimonial,
   type VideoTestimonial, type Certification, type Product,
 } from "@/lib/queries";
+import { Plus, Trash2, Save, KeyRound, Star, Upload, X } from "lucide-react";
 
 export const Route = createFileRoute("/admin/")({
   component: AdminDashboard,
@@ -164,7 +162,7 @@ function CoursesEditor() {
 
   const save = async (c: Course) => {
     setMsg(""); setErr("");
-    if (!c.price?.trim()) return setErr("Actual price is required.");
+    if (!c.price?.trim()) { setErr("Actual price is required."); return; }
     const { error } = await supabase.from("courses").update({
       level: c.level, tier: c.tier, name: c.name, duration: c.duration,
       price: c.price, strike_price: c.strike_price?.trim() ? c.strike_price : null,
@@ -718,10 +716,10 @@ function ProductsEditor() {
   const save = async (p: Product) => {
     setMsg(""); setErr("");
     const imgs = (p.image_urls && p.image_urls.length > 0) ? p.image_urls : (p.image_url ? [p.image_url] : []);
-    if (!p.title?.trim()) return setErr("Title is required.");
-    if (!p.description?.trim()) return setErr("Description is required.");
-    if (imgs.length < 1) return setErr("At least 1 image is required.");
-    if (imgs.length > 3) return setErr("Maximum 3 images allowed.");
+    if (!p.title?.trim()) { setErr("Title is required."); return; }
+    if (!p.description?.trim()) { setErr("Description is required."); return; }
+    if (imgs.length < 1) { setErr("At least 1 image is required."); return; }
+    if (imgs.length > 3) { setErr("Maximum 3 images allowed."); return; }
     const { error } = await supabase.from("products").update({
       image_url: imgs[0], image_urls: imgs,
       title: p.title, description: p.description,
