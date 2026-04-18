@@ -36,14 +36,43 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
         <div className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {items.map((t) => {
             const rating = t.rating ?? 0;
+            const initials = t.name
+              .split(/\s+/)
+              .map((s) => s[0])
+              .filter(Boolean)
+              .slice(0, 2)
+              .join("")
+              .toUpperCase();
             return (
               <figure
                 key={t.id}
                 className="relative flex h-full flex-col rounded-3xl border border-border bg-card p-7 shadow-card-soft transition-smooth hover:-translate-y-1 hover:shadow-elegant"
               >
                 <Quote className="absolute right-6 top-6 text-gold/30" size={36} />
+                <div className="mb-4 flex items-center gap-3">
+                  {t.photo_url ? (
+                    <img
+                      src={t.photo_url}
+                      alt={t.name}
+                      loading="lazy"
+                      className="h-12 w-12 rounded-full border border-gold/40 object-cover shadow-glow-gold"
+                    />
+                  ) : (
+                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gold-grad font-display text-base font-semibold text-[oklch(0.18_0.05_280)] shadow-glow-gold">
+                      {initials || "★"}
+                    </div>
+                  )}
+                  <div>
+                    <div className="font-display text-base font-semibold text-indigo-deep">{t.name}</div>
+                    {t.location && (
+                      <div className="text-[11px] uppercase tracking-wider text-muted-foreground">
+                        {t.location}
+                      </div>
+                    )}
+                  </div>
+                </div>
                 {rating > 0 && (
-                  <div className="mb-4 flex gap-1 text-gold">
+                  <div className="mb-3 flex gap-1 text-gold">
                     {Array.from({ length: rating }).map((_, i) => (
                       <Star key={i} size={14} fill="currentColor" />
                     ))}
@@ -54,14 +83,6 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
                     "{t.message}"
                   </blockquote>
                 )}
-                <figcaption className="mt-6 border-t border-border pt-4">
-                  <div className="font-display text-lg font-semibold text-indigo-deep">{t.name}</div>
-                  {t.location && (
-                    <div className="text-xs uppercase tracking-wider text-muted-foreground">
-                      {t.location}
-                    </div>
-                  )}
-                </figcaption>
               </figure>
             );
           })}

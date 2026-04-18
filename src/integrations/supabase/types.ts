@@ -284,6 +284,7 @@ export type Database = {
           location: string | null
           message: string | null
           name: string
+          photo_url: string | null
           rating: number | null
           sort_order: number
           updated_at: string
@@ -294,6 +295,7 @@ export type Database = {
           location?: string | null
           message?: string | null
           name: string
+          photo_url?: string | null
           rating?: number | null
           sort_order?: number
           updated_at?: string
@@ -304,6 +306,7 @@ export type Database = {
           location?: string | null
           message?: string | null
           name?: string
+          photo_url?: string | null
           rating?: number | null
           sort_order?: number
           updated_at?: string
