@@ -5,7 +5,7 @@ import {
   fetchAbout, fetchContact, fetchCourses, fetchProblemCategories, fetchProblems, fetchTestimonials,
   type AboutContent, type ContactInfo, type Course, type Problem, type ProblemCategory, type Testimonial,
 } from "@/lib/queries";
-import { Plus, Trash2, Save, KeyRound, Star } from "lucide-react";
+import { Plus, Trash2, Save, KeyRound, Star, Upload, X } from "lucide-react";
 import {
   fetchVideoTestimonials, fetchCertifications, fetchSetting, fetchProducts,
   toEmbedUrl,
@@ -164,43 +164,25 @@ function CoursesEditor() {
 
   const save = async (c: Course) => {
     setMsg(""); setErr("");
+    if (!c.price?.trim()) return setErr("Actual price is required.");
     const { error } = await supabase.from("courses").update({
-      level: c.level, tier: c.tier, name: c.name, duration: c.duration, price: c.price,
+      level: c.level, tier: c.tier, name: c.name, duration: c.duration,
+      price: c.price, strike_price: c.strike_price?.trim() ? c.strike_price : null,
       features: c.features, whatsapp_message: c.whatsapp_message, sort_order: c.sort_order,
     }).eq("id", c.id);
     if (error) setErr(error.message); else setMsg(`Saved "${c.name}" ✓`);
   };
-
-  const remove = async (id: string) => {
-    if (!confirm("Delete this course?")) return;
-    const { error } = await supabase.from("courses").delete().eq("id", id);
-    if (error) setErr(error.message); else { setMsg("Deleted ✓"); reload(); }
-  };
-
-  const add = async () => {
-    const next = (items.at(-1)?.sort_order ?? 0) + 1;
-    const { error } = await supabase.from("courses").insert({
-      level: next, tier: "Bronze", name: "New Course", duration: "1 Month", price: "₹0",
-      features: ["Feature 1"], whatsapp_message: "Hi I want to join New Course", sort_order: next,
-    });
-    if (error) setErr(error.message); else reload();
-  };
-
-  return (
-    <div className="space-y-5">
-      <div className="flex justify-between">
-        <Notice msg={msg} /> <Notice msg={err} kind="err" />
-        <button onClick={add} className={btnPrimary}><Plus size={14} /> Add Course</button>
-      </div>
-      {items.map((c) => (
-        <div key={c.id} className={cardCls}>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div><label className={labelCls}>Level</label><input type="number" className={inputCls + " mt-1"} value={c.level} onChange={(e) => update(c.id, { level: +e.target.value })} /></div>
-            <div><label className={labelCls}>Tier</label><input className={inputCls + " mt-1"} value={c.tier} onChange={(e) => update(c.id, { tier: e.target.value })} /></div>
-            <div><label className={labelCls}>Duration</label><input className={inputCls + " mt-1"} value={c.duration} onChange={(e) => update(c.id, { duration: e.target.value })} /></div>
-            <div><label className={labelCls}>Price</label><input className={inputCls + " mt-1"} value={c.price} onChange={(e) => update(c.id, { price: e.target.value })} /></div>
-            <div className="lg:col-span-2"><label className={labelCls}>Name</label><input className={inputCls + " mt-1"} value={c.name} onChange={(e) => update(c.id, { name: e.target.value })} /></div>
-            <div className="lg:col-span-2"><label className={labelCls}>WhatsApp Message</label><input className={inputCls + " mt-1"} value={c.whatsapp_message} onChange={(e) => update(c.id, { whatsapp_message: e.target.value })} /></div>
+...
+            <div>
+              <label className={labelCls}>Actual Price *</label>
+              <input className={inputCls + " mt-1"} value={c.price} placeholder="₹1,999" onChange={(e) => update(c.id, { price: e.target.value })} />
+            </div>
+            <div>
+              <label className={labelCls}>Strike Price (optional)</label>
+              <input className={inputCls + " mt-1"} value={c.strike_price ?? ""} placeholder="₹2,999" onChange={(e) => update(c.id, { strike_price: e.target.value })} />
+            </div>
+            <div className="lg:col-span-3"><label className={labelCls}>Name</label><input className={inputCls + " mt-1"} value={c.name} onChange={(e) => update(c.id, { name: e.target.value })} /></div>
+            <div className="lg:col-span-4"><label className={labelCls}>WhatsApp Message</label><input className={inputCls + " mt-1"} value={c.whatsapp_message} onChange={(e) => update(c.id, { whatsapp_message: e.target.value })} /></div>
             <div className="lg:col-span-4">
               <label className={labelCls}>Features (one per line)</label>
               <textarea rows={4} className={inputCls + " mt-1"} value={c.features.join("\n")}
@@ -264,8 +246,8 @@ function TestimonialsEditor() {
           <div className="grid gap-4 sm:grid-cols-3">
             <div><label className={labelCls}>Name</label><input className={inputCls + " mt-1"} value={t.name} onChange={(e) => update(t.id, { name: e.target.value })} /></div>
             <div><label className={labelCls}>Location</label><input className={inputCls + " mt-1"} value={t.location ?? ""} onChange={(e) => update(t.id, { location: e.target.value })} /></div>
-            <div><label className={labelCls}>Rating (1-5)</label><input type="number" min={1} max={5} className={inputCls + " mt-1"} value={t.rating} onChange={(e) => update(t.id, { rating: +e.target.value })} /></div>
-            <div className="sm:col-span-3"><label className={labelCls}>Message</label><textarea rows={4} className={inputCls + " mt-1"} value={t.message} onChange={(e) => update(t.id, { message: e.target.value })} /></div>
+            <div><label className={labelCls}>Rating (optional, 1-5)</label><input type="number" min={0} max={5} className={inputCls + " mt-1"} value={t.rating ?? ""} placeholder="—" onChange={(e) => update(t.id, { rating: e.target.value === "" ? null : Math.max(1, Math.min(5, +e.target.value)) })} /></div>
+            <div className="sm:col-span-3"><label className={labelCls}>Message (optional)</label><textarea rows={4} className={inputCls + " mt-1"} value={t.message ?? ""} onChange={(e) => update(t.id, { message: e.target.value })} /></div>
           </div>
           <div className="mt-4 flex gap-2">
             <button onClick={() => save(t)} className={btnPrimary}><Save size={14} /> Save</button>

@@ -45,7 +45,10 @@ function CourseCard({ course, contact }: { course: Course; contact: ContactInfo 
       </h3>
       <p className="mt-1 text-sm text-muted-foreground">{course.duration}</p>
 
-      <div className="mt-5 flex items-baseline gap-2">
+      <div className="mt-5 flex items-baseline gap-2 flex-wrap">
+        {course.strike_price && (
+          <span className="text-xl text-muted-foreground line-through">{course.strike_price}</span>
+        )}
         <span className="font-display text-4xl font-semibold text-foreground">{course.price}</span>
       </div>
 
