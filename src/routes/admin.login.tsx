@@ -144,10 +144,10 @@ function AdminLogin() {
           >
             {busy ? (
               <>
-                <Loader2 size={16} className="animate-spin" /> Signing in…
+                <Loader2 size={16} className="animate-spin" /> Logging in…
               </>
             ) : (
-              "Sign In"
+              "Admin Login"
             )}
           </button>
 
