@@ -441,3 +441,223 @@ function PasswordEditor() {
     </div>
   );
 }
+
+/* ============ Video Testimonials ============ */
+
+function VideoTestimonialsEditor() {
+  const [items, setItems] = useState<VideoTestimonial[]>([]);
+  const [msg, setMsg] = useState(""); const [err, setErr] = useState("");
+  const reload = () => fetchVideoTestimonials().then(setItems);
+  useEffect(() => { reload(); }, []);
+
+  const update = (id: string, patch: Partial<VideoTestimonial>) =>
+    setItems((arr) => arr.map((x) => (x.id === id ? { ...x, ...patch } : x)));
+
+  const validate = (url: string) => {
+    if (!url.trim()) return "Video URL is required.";
+    const e = toEmbedUrl(url);
+    if (!e.src && !/^https?:\/\//i.test(url)) return "Enter a valid http(s) link.";
+    return null;
+  };
+
+  const save = async (v: VideoTestimonial) => {
+    setMsg(""); setErr("");
+    const verr = validate(v.video_url);
+    if (verr) return setErr(verr);
+    const { error } = await supabase.from("video_testimonials").update({
+      video_url: v.video_url, title: v.title, description: v.description, sort_order: v.sort_order,
+    }).eq("id", v.id);
+    if (error) setErr(error.message); else setMsg("Saved ✓");
+  };
+  const remove = async (id: string) => {
+    if (!confirm("Delete this video testimonial?")) return;
+    const { error } = await supabase.from("video_testimonials").delete().eq("id", id);
+    if (error) setErr(error.message); else reload();
+  };
+  const add = async () => {
+    const { error } = await supabase.from("video_testimonials").insert({
+      video_url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      title: "Student Story", description: "Their transformation journey…",
+      sort_order: items.length + 1,
+    });
+    if (error) setErr(error.message); else reload();
+  };
+
+  return (
+    <div className="space-y-5">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm text-muted-foreground">
+          Paste any YouTube or Instagram link — it will embed automatically on the website.
+        </p>
+        <button onClick={add} className={btnPrimary}><Plus size={14} /> Add Video</button>
+      </div>
+      <Notice msg={msg} /> <Notice msg={err} kind="err" />
+
+      {items.length === 0 && (
+        <div className={cardCls + " text-center text-muted-foreground"}>
+          No videos yet. Click "Add Video" to add the first transformation story.
+        </div>
+      )}
+
+      {items.map((v) => {
+        const embed = toEmbedUrl(v.video_url);
+        return (
+          <div key={v.id} className={cardCls}>
+            <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
+              <div className="space-y-3">
+                <div>
+                  <label className={labelCls}>Video URL (YouTube / Instagram)</label>
+                  <input className={inputCls + " mt-1"} value={v.video_url}
+                         onChange={(e) => update(v.id, { video_url: e.target.value })}
+                         placeholder="https://www.youtube.com/watch?v=…" />
+                  <p className="mt-1 text-[11px] text-muted-foreground">
+                    Detected: <span className="font-medium">{embed.kind}</span>
+                    {!embed.src && " — will show a clickable preview link."}
+                  </p>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className={labelCls}>Title (optional)</label>
+                    <input className={inputCls + " mt-1"} value={v.title ?? ""}
+                           onChange={(e) => update(v.id, { title: e.target.value })} />
+                  </div>
+                  <div>
+                    <label className={labelCls}>Sort Order</label>
+                    <input type="number" className={inputCls + " mt-1"} value={v.sort_order}
+                           onChange={(e) => update(v.id, { sort_order: +e.target.value })} />
+                  </div>
+                </div>
+                <div>
+                  <label className={labelCls}>Description (optional)</label>
+                  <textarea rows={3} className={inputCls + " mt-1"} value={v.description ?? ""}
+                            onChange={(e) => update(v.id, { description: e.target.value })} />
+                </div>
+                <div className="flex gap-2">
+                  <button onClick={() => save(v)} className={btnPrimary}><Save size={14} /> Save</button>
+                  <button onClick={() => remove(v.id)} className={btnDanger}><Trash2 size={12} /> Delete</button>
+                </div>
+              </div>
+              <div className="overflow-hidden rounded-xl border border-border bg-black">
+                {embed.src ? (
+                  <iframe src={embed.src} className="aspect-video w-full" allowFullScreen />
+                ) : (
+                  <div className="flex aspect-video items-center justify-center text-xs text-white/60">
+                    Preview unavailable
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ============ Certifications ============ */
+
+function CertificationsEditor() {
+  const [items, setItems] = useState<Certification[]>([]);
+  const [msg, setMsg] = useState(""); const [err, setErr] = useState("");
+  const reload = () => fetchCertifications().then(setItems);
+  useEffect(() => { reload(); }, []);
+
+  const update = (id: string, patch: Partial<Certification>) =>
+    setItems((arr) => arr.map((x) => (x.id === id ? { ...x, ...patch } : x)));
+
+  const save = async (c: Certification) => {
+    setMsg(""); setErr("");
+    const { error } = await supabase.from("certifications").update({
+      title: c.title, subtitle: c.subtitle, icon: c.icon, sort_order: c.sort_order,
+    }).eq("id", c.id);
+    if (error) setErr(error.message); else setMsg("Saved ✓");
+  };
+  const remove = async (id: string) => {
+    if (!confirm("Delete this certification?")) return;
+    const { error } = await supabase.from("certifications").delete().eq("id", id);
+    if (error) setErr(error.message); else reload();
+  };
+  const add = async () => {
+    const { error } = await supabase.from("certifications").insert({
+      title: "New", subtitle: "Description…", icon: "🏅", sort_order: items.length + 1,
+    });
+    if (error) setErr(error.message); else reload();
+  };
+
+  return (
+    <div className="space-y-5">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm text-muted-foreground">Manage trust badges shown on the homepage.</p>
+        <button onClick={add} className={btnPrimary}><Plus size={14} /> Add Certification</button>
+      </div>
+      <Notice msg={msg} /> <Notice msg={err} kind="err" />
+
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {items.map((c) => (
+          <div key={c.id} className={cardCls + " space-y-3"}>
+            <div className="flex items-center gap-3">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gold-grad text-2xl">{c.icon}</div>
+              <div>
+                <div className="font-display text-lg font-semibold text-indigo-deep">{c.title}</div>
+                <div className="text-xs text-muted-foreground">{c.subtitle}</div>
+              </div>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div><label className={labelCls}>Title</label><input className={inputCls + " mt-1"} value={c.title} onChange={(e) => update(c.id, { title: e.target.value })} /></div>
+              <div><label className={labelCls}>Icon (emoji)</label><input className={inputCls + " mt-1"} value={c.icon} onChange={(e) => update(c.id, { icon: e.target.value })} /></div>
+              <div className="sm:col-span-2"><label className={labelCls}>Subtitle</label><input className={inputCls + " mt-1"} value={c.subtitle} onChange={(e) => update(c.id, { subtitle: e.target.value })} /></div>
+              <div><label className={labelCls}>Order</label><input type="number" className={inputCls + " mt-1"} value={c.sort_order} onChange={(e) => update(c.id, { sort_order: +e.target.value })} /></div>
+            </div>
+            <div className="flex gap-2 pt-1">
+              <button onClick={() => save(c)} className={btnPrimary}><Save size={14} /> Save</button>
+              <button onClick={() => remove(c.id)} className={btnDanger}><Trash2 size={12} /> Delete</button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ============ Footer Trust Text ============ */
+
+function FooterEditor() {
+  const [text, setText] = useState<string>("");
+  const [loaded, setLoaded] = useState(false);
+  const [msg, setMsg] = useState(""); const [err, setErr] = useState("");
+
+  useEffect(() => {
+    fetchSetting("footer_trust_text").then((v) => {
+      setText(v ?? "");
+      setLoaded(true);
+    });
+  }, []);
+
+  const save = async () => {
+    setMsg(""); setErr("");
+    const { error } = await supabase
+      .from("site_settings")
+      .upsert({ key: "footer_trust_text", value: text }, { onConflict: "key" });
+    if (error) setErr(error.message); else setMsg("Footer text updated ✓");
+  };
+
+  if (!loaded) return <div className="text-muted-foreground">Loading…</div>;
+
+  return (
+    <div className={cardCls + " max-w-2xl space-y-4"}>
+      <div>
+        <label className={labelCls}>Footer Trust Text</label>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Shown at the very bottom of every page (e.g. © KV Spiritual · MSME Reg. · ISO Cert. · …).
+        </p>
+        <textarea rows={3} className={inputCls + " mt-2"} value={text}
+                  onChange={(e) => setText(e.target.value)} />
+      </div>
+      <div className="rounded-xl border border-border bg-secondary/30 p-4 text-center text-xs text-muted-foreground">
+        Preview: <span className="text-foreground">{text || "—"}</span>
+      </div>
+      <Notice msg={msg} /> <Notice msg={err} kind="err" />
+      <button onClick={save} className={btnPrimary}><Save size={14} /> Save Footer Text</button>
+    </div>
+  );
+}
