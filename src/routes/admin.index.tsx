@@ -172,7 +172,34 @@ function CoursesEditor() {
     }).eq("id", c.id);
     if (error) setErr(error.message); else setMsg(`Saved "${c.name}" ✓`);
   };
-...
+
+  const remove = async (id: string) => {
+    if (!confirm("Delete this course?")) return;
+    const { error } = await supabase.from("courses").delete().eq("id", id);
+    if (error) setErr(error.message); else { setMsg("Deleted ✓"); reload(); }
+  };
+
+  const add = async () => {
+    const next = (items.at(-1)?.sort_order ?? 0) + 1;
+    const { error } = await supabase.from("courses").insert({
+      level: next, tier: "Bronze", name: "New Course", duration: "1 Month", price: "₹0",
+      features: ["Feature 1"], whatsapp_message: "Hi I want to join New Course", sort_order: next,
+    });
+    if (error) setErr(error.message); else reload();
+  };
+
+  return (
+    <div className="space-y-5">
+      <div className="flex justify-between">
+        <Notice msg={msg} /> <Notice msg={err} kind="err" />
+        <button onClick={add} className={btnPrimary}><Plus size={14} /> Add Course</button>
+      </div>
+      {items.map((c) => (
+        <div key={c.id} className={cardCls}>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div><label className={labelCls}>Level</label><input type="number" className={inputCls + " mt-1"} value={c.level} onChange={(e) => update(c.id, { level: +e.target.value })} /></div>
+            <div><label className={labelCls}>Tier</label><input className={inputCls + " mt-1"} value={c.tier} onChange={(e) => update(c.id, { tier: e.target.value })} /></div>
+            <div><label className={labelCls}>Duration</label><input className={inputCls + " mt-1"} value={c.duration} onChange={(e) => update(c.id, { duration: e.target.value })} /></div>
             <div>
               <label className={labelCls}>Actual Price *</label>
               <input className={inputCls + " mt-1"} value={c.price} placeholder="₹1,999" onChange={(e) => update(c.id, { price: e.target.value })} />
