@@ -5,11 +5,11 @@ import {
   fetchAbout, fetchContact, fetchCourses, fetchProblemCategories, fetchProblems, fetchTestimonials,
   type AboutContent, type ContactInfo, type Course, type Problem, type ProblemCategory, type Testimonial,
 } from "@/lib/queries";
-import { Plus, Trash2, Save, KeyRound } from "lucide-react";
+import { Plus, Trash2, Save, KeyRound, Star } from "lucide-react";
 import {
-  fetchVideoTestimonials, fetchCertifications, fetchSetting,
+  fetchVideoTestimonials, fetchCertifications, fetchSetting, fetchProducts,
   toEmbedUrl,
-  type VideoTestimonial, type Certification,
+  type VideoTestimonial, type Certification, type Product,
 } from "@/lib/queries";
 
 export const Route = createFileRoute("/admin/")({
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/admin/")({
 });
 
 type Tab =
-  | "about" | "courses" | "testimonials" | "videos"
+  | "about" | "courses" | "testimonials" | "videos" | "products"
   | "problems" | "certifications" | "footer" | "contact" | "password";
 
 const TABS: { id: Tab; label: string }[] = [
@@ -25,6 +25,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "courses", label: "Courses" },
   { id: "testimonials", label: "Testimonials" },
   { id: "videos", label: "Video Testimonials" },
+  { id: "products", label: "Store / Products" },
   { id: "problems", label: "Problems" },
   { id: "certifications", label: "Certifications" },
   { id: "footer", label: "Footer" },
@@ -62,6 +63,7 @@ function AdminDashboard() {
         {tab === "courses" && <CoursesEditor />}
         {tab === "testimonials" && <TestimonialsEditor />}
         {tab === "videos" && <VideoTestimonialsEditor />}
+        {tab === "products" && <ProductsEditor />}
         {tab === "problems" && <ProblemsEditor />}
         {tab === "certifications" && <CertificationsEditor />}
         {tab === "footer" && <FooterEditor />}
