@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -14,11 +14,10 @@ const ADMIN_EMAIL = "imaginationnandyala@gmail.com";
 function AdminLogin() {
   const { user, isAdmin, loading } = useAuth();
   const navigate = useNavigate();
-  const [email, setEmail] = useState(ADMIN_EMAIL);
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPwd, setShowPwd] = useState(false);
   const [error, setError] = useState("");
-  const [info, setInfo] = useState("");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -27,78 +26,46 @@ function AdminLogin() {
     }
   }, [user, isAdmin, loading, navigate]);
 
-  const grantAdminRole = async (userId: string) => {
-    const { data: existing } = await supabase
-      .from("user_roles")
-      .select("id")
-      .eq("user_id", userId)
-      .eq("role", "admin")
-      .maybeSingle();
-    if (!existing) {
-      await supabase.from("user_roles").insert({ user_id: userId, role: "admin" });
-    }
-  };
-
   const handleSignIn = async (e: FormEvent) => {
     e.preventDefault();
     setError("");
-    setInfo("");
+
+    const cleanEmail = email.trim().toLowerCase();
+    if (cleanEmail !== ADMIN_EMAIL) {
+      setError("Invalid credentials");
+      return;
+    }
+    if (!password) {
+      setError("Invalid credentials");
+      return;
+    }
+
     setBusy(true);
-
     try {
-      const cleanEmail = email.trim().toLowerCase();
-      const isAdminEmail = cleanEmail === ADMIN_EMAIL;
-
-      // Try sign-in first
-      const { data: signInData, error: signInErr } = await supabase.auth.signInWithPassword({
+      const { data, error: signInErr } = await supabase.auth.signInWithPassword({
         email: cleanEmail,
         password,
       });
 
-      if (signInErr) {
-        // Auto-bootstrap admin if credentials look right but account doesn't exist
-        if (isAdminEmail && /invalid login credentials/i.test(signInErr.message)) {
-          setInfo("First-time admin setup — creating your account…");
-          const { data: signUpData, error: signUpErr } = await supabase.auth.signUp({
-            email: cleanEmail,
-            password,
-            options: { emailRedirectTo: `${window.location.origin}/admin` },
-          });
-          if (signUpErr) {
-            setError(signUpErr.message);
-            return;
-          }
-          if (signUpData.user) {
-            await grantAdminRole(signUpData.user.id);
-            // Try sign-in again
-            const { data: retry, error: retryErr } = await supabase.auth.signInWithPassword({
-              email: cleanEmail,
-              password,
-            });
-            if (retryErr) {
-              setError(
-                "Account created — please check your email if confirmation is required, then sign in."
-              );
-              return;
-            }
-            if (retry.user) {
-              await grantAdminRole(retry.user.id);
-              setInfo("Admin account created — redirecting…");
-            }
-          }
-          return;
-        }
-        setError(signInErr.message);
+      if (signInErr || !data.user) {
+        setError("Invalid credentials");
         return;
       }
 
-      // Sign-in successful — ensure admin role exists
-      if (signInData.user && isAdminEmail) {
-        await grantAdminRole(signInData.user.id);
+      // Ensure admin role exists for this single admin account
+      const { data: existing } = await supabase
+        .from("user_roles")
+        .select("id")
+        .eq("user_id", data.user.id)
+        .eq("role", "admin")
+        .maybeSingle();
+      if (!existing) {
+        await supabase.from("user_roles").insert({ user_id: data.user.id, role: "admin" });
       }
-      setInfo("Signed in — redirecting…");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Sign-in failed.");
+
+      navigate({ to: "/admin", replace: true });
+    } catch {
+      setError("Invalid credentials");
     } finally {
       setBusy(false);
     }
@@ -107,12 +74,12 @@ function AdminLogin() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-hero px-4 text-white">
       <div className="w-full max-w-md rounded-3xl border border-white/10 bg-white/[0.04] p-8 backdrop-blur-xl shadow-elegant">
-        <a
-          href="/"
+        <Link
+          to="/"
           className="inline-flex items-center gap-1 text-xs text-white/60 transition-smooth hover:text-gold"
         >
           <ArrowLeft size={12} /> Back to site
-        </a>
+        </Link>
         <div className="mt-4 flex items-center gap-3">
           <img
             src={logo}
@@ -127,7 +94,7 @@ function AdminLogin() {
           </div>
         </div>
 
-        <form onSubmit={handleSignIn} className="mt-6 space-y-4">
+        <form onSubmit={handleSignIn} className="mt-6 space-y-4" autoComplete="off">
           <label className="block">
             <span className="text-xs uppercase tracking-wider text-white/60">Email</span>
             <input
@@ -135,7 +102,8 @@ function AdminLogin() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              autoComplete="email"
+              autoComplete="off"
+              placeholder="you@example.com"
               className="mt-1 w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-white placeholder:text-white/30 focus:border-gold focus:outline-none"
             />
           </label>
@@ -148,7 +116,8 @@ function AdminLogin() {
                 minLength={6}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                autoComplete="current-password"
+                autoComplete="new-password"
+                placeholder="Enter password"
                 className="w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 pr-11 text-white placeholder:text-white/30 focus:border-gold focus:outline-none"
               />
               <button
@@ -167,11 +136,6 @@ function AdminLogin() {
               {error}
             </div>
           )}
-          {info && (
-            <div className="rounded-lg border border-gold/40 bg-gold/10 p-3 text-sm text-gold-soft">
-              {info}
-            </div>
-          )}
 
           <button
             type="submit"
@@ -180,7 +144,7 @@ function AdminLogin() {
           >
             {busy ? (
               <>
-                <Loader2 size={16} className="animate-spin" /> Please wait…
+                <Loader2 size={16} className="animate-spin" /> Signing in…
               </>
             ) : (
               "Sign In"
@@ -188,8 +152,7 @@ function AdminLogin() {
           </button>
 
           <p className="pt-1 text-center text-[11px] leading-relaxed text-white/40">
-            First time? Just enter your admin email + password and click Sign In —
-            the account will be created automatically.
+            Restricted area. Only the site administrator can sign in.
           </p>
         </form>
       </div>

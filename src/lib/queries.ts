@@ -7,6 +7,7 @@ export type Course = {
   name: string;
   duration: string;
   price: string;
+  strike_price: string | null;
   features: string[];
   whatsapp_message: string;
   sort_order: number;
@@ -16,8 +17,8 @@ export type Testimonial = {
   id: string;
   name: string;
   location: string | null;
-  message: string;
-  rating: number;
+  message: string | null;
+  rating: number | null;
   sort_order: number;
 };
 
@@ -79,10 +80,13 @@ export type SiteSetting = {
 export type Product = {
   id: string;
   image_url: string;
+  image_urls: string[];
   title: string;
   description: string;
   feedback: string;
-  rating: number;
+  rating: number | null;
+  whatsapp_number: string | null;
+  whatsapp_message: string | null;
   sort_order: number;
 };
 
