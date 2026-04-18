@@ -1,12 +1,15 @@
 import type { AboutContent } from "@/lib/queries";
 import { useReveal } from "@/hooks/useReveal";
+import { useEffect } from "react";
 
 export function About({ data }: { data: AboutContent | null }) {
   const ref = useReveal<HTMLDivElement>();
-  if (typeof window !== "undefined") {
+
+  useEffect(() => {
     // eslint-disable-next-line no-console
-    console.log("[About] photo_url:", data?.photo_url);
-  }
+    console.log("[About] data updated, photo_url:", data?.photo_url);
+  }, [data?.photo_url]);
+
   if (!data) return null;
 
   return (
@@ -25,11 +28,13 @@ export function About({ data }: { data: AboutContent | null }) {
             <div className="relative overflow-hidden rounded-[2rem] border border-gold/40 bg-muted shadow-elegant">
               {data.photo_url ? (
                 <img
+                  key={data.photo_url}
                   src={data.photo_url}
                   alt={data.founder_name}
-                  loading="lazy"
-                  className="aspect-[4/5] h-auto w-full object-cover"
-                  style={{ maxWidth: "100%" }}
+                  loading="eager"
+                  onError={(e) => console.error("[About] image failed to load:", e.currentTarget.src)}
+                  className="block aspect-[4/5] h-auto w-full object-cover"
+                  style={{ maxWidth: "100%", display: "block" }}
                 />
               ) : (
                 <div className="flex aspect-[4/5] w-full items-center justify-center bg-gradient-to-br from-indigo-deep/10 to-gold/10 font-display text-6xl text-gold/60">
