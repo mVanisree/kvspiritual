@@ -34,6 +34,7 @@ export function Footer({
               ["#services", "Services"],
               ["#testimonials", "Testimonials"],
               ["#video-testimonials", "Video Stories"],
+              ["#store", "Store"],
               ["#contact", "Contact"],
             ].map(([h, l]) => (
               <li key={h}>

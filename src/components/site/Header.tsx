@@ -6,11 +6,22 @@ import logo from "@/assets/kv-logo.jpeg";
 const links = [
   { href: "#about", label: "About" },
   { href: "#courses", label: "Courses" },
-  { href: "#problems", label: "Problems We Solve" },
+  { href: "#problems", label: "Problems" },
   { href: "#services", label: "Services" },
   { href: "#testimonials", label: "Stories" },
+  { href: "#video-testimonials", label: "Video Stories" },
+  { href: "#store", label: "Store" },
   { href: "#contact", label: "Contact" },
 ];
+
+function smoothScrollTo(hash: string) {
+  const id = hash.replace("#", "");
+  const el = document.getElementById(id);
+  if (el) {
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+    history.replaceState(null, "", `#${id}`);
+  }
+}
 
 export function Header() {
   const [open, setOpen] = useState(false);
@@ -23,6 +34,14 @@ export function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const handleNav = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (href.startsWith("#")) {
+      e.preventDefault();
+      smoothScrollTo(href);
+      setOpen(false);
+    }
+  };
+
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-smooth ${
@@ -32,7 +51,14 @@ export function Header() {
       }`}
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3 sm:px-8">
-        <a href="#top" className="flex items-center gap-2 group">
+        <a
+          href="#top"
+          onClick={(e) => {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+          className="flex items-center gap-2 group"
+        >
           <img
             src={logo}
             alt="KV Spiritual"
@@ -43,11 +69,12 @@ export function Header() {
           </span>
         </a>
 
-        <nav className="hidden items-center gap-7 lg:flex">
+        <nav className="hidden items-center gap-6 lg:flex">
           {links.map((l) => (
             <a
               key={l.href}
               href={l.href}
+              onClick={(e) => handleNav(e, l.href)}
               className="text-sm font-medium text-white/75 hover:text-gold transition-smooth"
             >
               {l.label}
@@ -61,6 +88,7 @@ export function Header() {
           </Link>
           <a
             href="#contact"
+            onClick={(e) => handleNav(e, "#contact")}
             className="rounded-full bg-gold-grad px-5 py-2 text-sm font-semibold text-[oklch(0.18_0.05_280)] shadow-glow-gold hover:scale-105 transition-smooth"
           >
             Book Session
@@ -83,7 +111,7 @@ export function Header() {
               <a
                 key={l.href}
                 href={l.href}
-                onClick={() => setOpen(false)}
+                onClick={(e) => handleNav(e, l.href)}
                 className="rounded-lg px-3 py-3 text-sm font-medium text-white/85 hover:bg-white/5"
               >
                 {l.label}
@@ -98,7 +126,7 @@ export function Header() {
             </Link>
             <a
               href="#contact"
-              onClick={() => setOpen(false)}
+              onClick={(e) => handleNav(e, "#contact")}
               className="mt-2 rounded-full bg-gold-grad px-5 py-3 text-center text-sm font-semibold text-[oklch(0.18_0.05_280)]"
             >
               Book Your Session
