@@ -39,12 +39,12 @@ function AdminDashboard() {
       <h1 className="font-display text-3xl font-semibold text-indigo-deep">Dashboard</h1>
       <p className="mt-1 text-sm text-muted-foreground">Manage your KV Spiritual website content.</p>
 
-      <div className="mt-6 flex flex-wrap gap-2 border-b border-border">
+      <div className="mt-6 -mx-4 flex gap-1 overflow-x-auto border-b border-border px-4 sm:mx-0 sm:px-0 sm:gap-2">
         {TABS.map((t) => (
           <button
             key={t.id}
             onClick={() => setTab(t.id)}
-            className={`relative px-4 py-3 text-sm font-medium transition-smooth ${
+            className={`relative whitespace-nowrap px-4 py-3 text-sm font-medium transition-smooth ${
               tab === t.id ? "text-indigo-deep" : "text-muted-foreground hover:text-foreground"
             }`}
           >
