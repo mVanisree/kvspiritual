@@ -4,6 +4,15 @@
 
 @custom-variant dark (&:is(.dark *));
 
+html, body {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
+img, video, iframe {
+  max-width: 100%;
+}
+
 /* KV Spiritual — Deep Indigo + Gold premium spiritual theme */
 
 @theme inline {
