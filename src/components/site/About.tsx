@@ -18,13 +18,20 @@ export function About({ data }: { data: AboutContent | null }) {
               className="absolute -inset-4 rounded-[2rem] opacity-60 blur-2xl"
               style={{ background: "var(--gradient-gold)" }}
             />
-            <div className="relative overflow-hidden rounded-[2rem] border border-gold/40 shadow-elegant">
-              <img
-                src={data.photo_url || "/kalpana-reddy.jpg"}
-                alt={data.founder_name}
-                loading="lazy"
-                className="aspect-[4/5] w-full object-cover"
-              />
+            <div className="relative overflow-hidden rounded-[2rem] border border-gold/40 bg-muted shadow-elegant">
+              {data.photo_url ? (
+                <img
+                  src={data.photo_url}
+                  alt={data.founder_name}
+                  loading="lazy"
+                  className="aspect-[4/5] h-auto w-full object-cover"
+                  style={{ maxWidth: "100%" }}
+                />
+              ) : (
+                <div className="flex aspect-[4/5] w-full items-center justify-center bg-gradient-to-br from-indigo-deep/10 to-gold/10 font-display text-6xl text-gold/60">
+                  {(data.founder_name || "K").charAt(0)}
+                </div>
+              )}
             </div>
             <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-gold-grad px-5 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-[oklch(0.18_0.05_280)] shadow-glow-gold">
               Founder
