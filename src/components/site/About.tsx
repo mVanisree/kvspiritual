@@ -3,6 +3,10 @@ import { useReveal } from "@/hooks/useReveal";
 
 export function About({ data }: { data: AboutContent | null }) {
   const ref = useReveal<HTMLDivElement>();
+  if (typeof window !== "undefined") {
+    // eslint-disable-next-line no-console
+    console.log("[About] photo_url:", data?.photo_url);
+  }
   if (!data) return null;
 
   return (
