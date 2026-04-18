@@ -76,6 +76,21 @@ export type SiteSetting = {
   value: string;
 };
 
+export type Product = {
+  id: string;
+  image_url: string;
+  title: string;
+  description: string;
+  feedback: string;
+  rating: number;
+  sort_order: number;
+};
+
+export async function fetchProducts(): Promise<Product[]> {
+  const { data } = await supabase.from("products").select("*").order("sort_order");
+  return (data ?? []) as Product[];
+}
+
 export async function fetchAbout(): Promise<AboutContent | null> {
   const { data } = await supabase.from("about_content").select("*").limit(1).maybeSingle();
   return data as AboutContent | null;

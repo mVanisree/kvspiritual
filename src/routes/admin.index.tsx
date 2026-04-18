@@ -5,11 +5,11 @@ import {
   fetchAbout, fetchContact, fetchCourses, fetchProblemCategories, fetchProblems, fetchTestimonials,
   type AboutContent, type ContactInfo, type Course, type Problem, type ProblemCategory, type Testimonial,
 } from "@/lib/queries";
-import { Plus, Trash2, Save, KeyRound } from "lucide-react";
+import { Plus, Trash2, Save, KeyRound, Star } from "lucide-react";
 import {
-  fetchVideoTestimonials, fetchCertifications, fetchSetting,
+  fetchVideoTestimonials, fetchCertifications, fetchSetting, fetchProducts,
   toEmbedUrl,
-  type VideoTestimonial, type Certification,
+  type VideoTestimonial, type Certification, type Product,
 } from "@/lib/queries";
 
 export const Route = createFileRoute("/admin/")({
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/admin/")({
 });
 
 type Tab =
-  | "about" | "courses" | "testimonials" | "videos"
+  | "about" | "courses" | "testimonials" | "videos" | "products"
   | "problems" | "certifications" | "footer" | "contact" | "password";
 
 const TABS: { id: Tab; label: string }[] = [
@@ -25,6 +25,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "courses", label: "Courses" },
   { id: "testimonials", label: "Testimonials" },
   { id: "videos", label: "Video Testimonials" },
+  { id: "products", label: "Store / Products" },
   { id: "problems", label: "Problems" },
   { id: "certifications", label: "Certifications" },
   { id: "footer", label: "Footer" },
@@ -62,6 +63,7 @@ function AdminDashboard() {
         {tab === "courses" && <CoursesEditor />}
         {tab === "testimonials" && <TestimonialsEditor />}
         {tab === "videos" && <VideoTestimonialsEditor />}
+        {tab === "products" && <ProductsEditor />}
         {tab === "problems" && <ProblemsEditor />}
         {tab === "certifications" && <CertificationsEditor />}
         {tab === "footer" && <FooterEditor />}
@@ -658,6 +660,123 @@ function FooterEditor() {
       </div>
       <Notice msg={msg} /> <Notice msg={err} kind="err" />
       <button onClick={save} className={btnPrimary}><Save size={14} /> Save Footer Text</button>
+    </div>
+  );
+}
+
+/* ============ Products / Store ============ */
+
+function ProductsEditor() {
+  const [items, setItems] = useState<Product[]>([]);
+  const [msg, setMsg] = useState(""); const [err, setErr] = useState("");
+  const reload = () => fetchProducts().then(setItems);
+  useEffect(() => { reload(); }, []);
+
+  const update = (id: string, patch: Partial<Product>) =>
+    setItems((arr) => arr.map((x) => (x.id === id ? { ...x, ...patch } : x)));
+
+  const save = async (p: Product) => {
+    setMsg(""); setErr("");
+    const { error } = await supabase.from("products").update({
+      image_url: p.image_url, title: p.title, description: p.description,
+      feedback: p.feedback, rating: p.rating, sort_order: p.sort_order,
+    }).eq("id", p.id);
+    if (error) setErr(error.message); else setMsg(`Saved "${p.title}" ✓`);
+  };
+  const remove = async (id: string) => {
+    if (!confirm("Delete this product?")) return;
+    const { error } = await supabase.from("products").delete().eq("id", id);
+    if (error) setErr(error.message); else reload();
+  };
+  const add = async () => {
+    const { error } = await supabase.from("products").insert({
+      image_url: "", title: "New Product", description: "Short product description…",
+      feedback: "Customer feedback line…", rating: 5, sort_order: items.length + 1,
+    });
+    if (error) setErr(error.message); else reload();
+  };
+
+  return (
+    <div className="space-y-5">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm text-muted-foreground">
+          Products instantly appear on the website Store section.
+        </p>
+        <button onClick={add} className={btnPrimary}><Plus size={14} /> Add Product</button>
+      </div>
+      <Notice msg={msg} /> <Notice msg={err} kind="err" />
+
+      {items.length === 0 && (
+        <div className={cardCls + " text-center text-muted-foreground"}>
+          No products yet. Click "Add Product" to create the first one.
+        </div>
+      )}
+
+      <div className="grid gap-5 lg:grid-cols-2">
+        {items.map((p) => (
+          <div key={p.id} className={cardCls + " space-y-3"}>
+            <div className="grid gap-3 sm:grid-cols-[120px_1fr]">
+              <div className="aspect-square overflow-hidden rounded-xl border border-border bg-secondary/40">
+                {p.image_url ? (
+                  <img src={p.image_url} alt={p.title} className="h-full w-full object-cover" />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center text-xs text-muted-foreground">
+                    No image
+                  </div>
+                )}
+              </div>
+              <div className="space-y-2">
+                <div>
+                  <label className={labelCls}>Image URL</label>
+                  <input className={inputCls + " mt-1"} value={p.image_url}
+                         onChange={(e) => update(p.id, { image_url: e.target.value })}
+                         placeholder="https://..." />
+                </div>
+                <div>
+                  <label className={labelCls}>Title</label>
+                  <input className={inputCls + " mt-1"} value={p.title}
+                         onChange={(e) => update(p.id, { title: e.target.value })} />
+                </div>
+              </div>
+            </div>
+            <div>
+              <label className={labelCls}>Description</label>
+              <textarea rows={2} className={inputCls + " mt-1"} value={p.description}
+                        onChange={(e) => update(p.id, { description: e.target.value })} />
+            </div>
+            <div>
+              <label className={labelCls}>Feedback (1-line review)</label>
+              <input className={inputCls + " mt-1"} value={p.feedback}
+                     onChange={(e) => update(p.id, { feedback: e.target.value })} />
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label className={labelCls}>Rating (1-5)</label>
+                <div className="mt-1 flex items-center gap-2">
+                  <input type="number" min={1} max={5} className={inputCls + " w-20"}
+                         value={p.rating}
+                         onChange={(e) => update(p.id, { rating: Math.max(1, Math.min(5, +e.target.value)) })} />
+                  <div className="flex gap-0.5 text-gold">
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <Star key={i} size={16} fill={i < p.rating ? "currentColor" : "none"}
+                            className={i < p.rating ? "" : "text-muted-foreground/30"} />
+                    ))}
+                  </div>
+                </div>
+              </div>
+              <div>
+                <label className={labelCls}>Sort Order</label>
+                <input type="number" className={inputCls + " mt-1"} value={p.sort_order}
+                       onChange={(e) => update(p.id, { sort_order: +e.target.value })} />
+              </div>
+            </div>
+            <div className="flex gap-2 pt-1">
+              <button onClick={() => save(p)} className={btnPrimary}><Save size={14} /> Save</button>
+              <button onClick={() => remove(p.id)} className={btnDanger}><Trash2 size={12} /> Delete</button>
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
