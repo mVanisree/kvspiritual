@@ -716,10 +716,10 @@ function ProductsEditor() {
   const save = async (p: Product) => {
     setMsg(""); setErr("");
     const imgs = (p.image_urls && p.image_urls.length > 0) ? p.image_urls : (p.image_url ? [p.image_url] : []);
-    if (!p.title?.trim()) return setErr("Title is required.");
-    if (!p.description?.trim()) return setErr("Description is required.");
-    if (imgs.length < 1) return setErr("At least 1 image is required.");
-    if (imgs.length > 3) return setErr("Maximum 3 images allowed.");
+    if (!p.title?.trim()) { setErr("Title is required."); return; }
+    if (!p.description?.trim()) { setErr("Description is required."); return; }
+    if (imgs.length < 1) { setErr("At least 1 image is required."); return; }
+    if (imgs.length > 3) { setErr("Maximum 3 images allowed."); return; }
     const { error } = await supabase.from("products").update({
       image_url: imgs[0], image_urls: imgs,
       title: p.title, description: p.description,
