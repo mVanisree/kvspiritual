@@ -1,0 +1,108 @@
+import { Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { Menu, X } from "lucide-react";
+
+const links = [
+  { href: "#about", label: "About" },
+  { href: "#courses", label: "Courses" },
+  { href: "#problems", label: "Problems We Solve" },
+  { href: "#services", label: "Services" },
+  { href: "#testimonials", label: "Stories" },
+  { href: "#contact", label: "Contact" },
+];
+
+export function Header() {
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 30);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  return (
+    <header
+      className={`fixed inset-x-0 top-0 z-50 transition-smooth ${
+        scrolled
+          ? "bg-[oklch(0.13_0.05_280/0.85)] backdrop-blur-xl border-b border-white/10"
+          : "bg-transparent"
+      }`}
+    >
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
+        <a href="#top" className="flex items-center gap-2 group">
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gold-grad text-[oklch(0.18_0.05_280)] font-display text-lg font-bold shadow-glow-gold">
+            ॐ
+          </span>
+          <span className="font-display text-xl font-semibold tracking-wide text-white">
+            KV <span className="gold-text-grad">Spiritual</span>
+          </span>
+        </a>
+
+        <nav className="hidden items-center gap-7 lg:flex">
+          {links.map((l) => (
+            <a
+              key={l.href}
+              href={l.href}
+              className="text-sm font-medium text-white/75 hover:text-gold transition-smooth"
+            >
+              {l.label}
+            </a>
+          ))}
+          <Link
+            to="/admin"
+            className="text-xs font-medium text-white/40 hover:text-gold transition-smooth"
+          >
+            Admin
+          </Link>
+          <a
+            href="#contact"
+            className="rounded-full bg-gold-grad px-5 py-2 text-sm font-semibold text-[oklch(0.18_0.05_280)] shadow-glow-gold hover:scale-105 transition-smooth"
+          >
+            Book Session
+          </a>
+        </nav>
+
+        <button
+          aria-label="Toggle menu"
+          className="lg:hidden rounded-full p-2 text-white"
+          onClick={() => setOpen((o) => !o)}
+        >
+          {open ? <X size={22} /> : <Menu size={22} />}
+        </button>
+      </div>
+
+      {open && (
+        <div className="lg:hidden border-t border-white/10 bg-[oklch(0.13_0.05_280/0.97)] backdrop-blur-xl">
+          <nav className="mx-auto flex max-w-7xl flex-col gap-1 px-5 py-4">
+            {links.map((l) => (
+              <a
+                key={l.href}
+                href={l.href}
+                onClick={() => setOpen(false)}
+                className="rounded-lg px-3 py-3 text-sm font-medium text-white/85 hover:bg-white/5"
+              >
+                {l.label}
+              </a>
+            ))}
+            <Link
+              to="/admin"
+              onClick={() => setOpen(false)}
+              className="rounded-lg px-3 py-3 text-sm font-medium text-white/60 hover:bg-white/5"
+            >
+              Admin
+            </Link>
+            <a
+              href="#contact"
+              onClick={() => setOpen(false)}
+              className="mt-2 rounded-full bg-gold-grad px-5 py-3 text-center text-sm font-semibold text-[oklch(0.18_0.05_280)]"
+            >
+              Book Your Session
+            </a>
+          </nav>
+        </div>
+      )}
+    </header>
+  );
+}
