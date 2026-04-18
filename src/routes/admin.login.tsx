@@ -88,9 +88,9 @@ function AdminLogin() {
           />
           <div>
             <h1 className="font-display text-2xl font-semibold leading-tight">
-              Admin <span className="gold-text-grad">Access</span>
+              <span className="gold-text-grad">Admin Login</span>
             </h1>
-            <p className="text-xs text-white/60">Sign in to manage your content</p>
+            <p className="text-xs text-white/60">Restricted access</p>
           </div>
         </div>
 
@@ -144,10 +144,10 @@ function AdminLogin() {
           >
             {busy ? (
               <>
-                <Loader2 size={16} className="animate-spin" /> Signing in…
+                <Loader2 size={16} className="animate-spin" /> Logging in…
               </>
             ) : (
-              "Sign In"
+              "Admin Login"
             )}
           </button>
 
