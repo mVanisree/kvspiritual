@@ -19,6 +19,7 @@ export type Testimonial = {
   location: string | null;
   message: string | null;
   rating: number | null;
+  photo_url: string | null;
   sort_order: number;
 };
 
