@@ -28,14 +28,15 @@ export function About({ data }: { data: AboutContent | null }) {
             <div className="relative overflow-hidden rounded-[2rem] border border-gold/40 bg-muted shadow-elegant">
               {data.photo_url ? (
                 <img
-                  key={data.photo_url}
-                  src={data.photo_url}
-                  alt={data.founder_name}
-                  loading="eager"
-                  onError={(e) => console.error("[About] image failed to load:", e.currentTarget.src)}
-                  className="block aspect-[4/5] h-auto w-full object-cover"
-                  style={{ maxWidth: "100%", display: "block" }}
-                />
+  src={data?.photo_url || about?.photo_url}
+  alt="Kalpana Reddy"
+  style={{
+    width: "280px",
+    height: "auto",
+    borderRadius: "12px",
+    objectFit: "cover"
+  }}
+/>
               ) : (
                 <div className="flex aspect-[4/5] w-full items-center justify-center bg-gradient-to-br from-indigo-deep/10 to-gold/10 font-display text-6xl text-gold/60">
                   {(data.founder_name || "K").charAt(0)}
