@@ -114,6 +114,7 @@ export type Database = {
           name: string
           price: string
           sort_order: number
+          strike_price: string | null
           tier: string
           updated_at: string
           whatsapp_message: string
@@ -127,6 +128,7 @@ export type Database = {
           name: string
           price: string
           sort_order?: number
+          strike_price?: string | null
           tier: string
           updated_at?: string
           whatsapp_message: string
@@ -140,6 +142,7 @@ export type Database = {
           name?: string
           price?: string
           sort_order?: number
+          strike_price?: string | null
           tier?: string
           updated_at?: string
           whatsapp_message?: string
@@ -215,10 +218,13 @@ export type Database = {
           feedback: string
           id: string
           image_url: string
+          image_urls: string[]
           rating: number
           sort_order: number
           title: string
           updated_at: string
+          whatsapp_message: string | null
+          whatsapp_number: string | null
         }
         Insert: {
           created_at?: string
@@ -226,10 +232,13 @@ export type Database = {
           feedback?: string
           id?: string
           image_url?: string
+          image_urls?: string[]
           rating?: number
           sort_order?: number
           title: string
           updated_at?: string
+          whatsapp_message?: string | null
+          whatsapp_number?: string | null
         }
         Update: {
           created_at?: string
@@ -237,10 +246,13 @@ export type Database = {
           feedback?: string
           id?: string
           image_url?: string
+          image_urls?: string[]
           rating?: number
           sort_order?: number
           title?: string
           updated_at?: string
+          whatsapp_message?: string | null
+          whatsapp_number?: string | null
         }
         Relationships: []
       }
@@ -270,9 +282,9 @@ export type Database = {
           created_at: string
           id: string
           location: string | null
-          message: string
+          message: string | null
           name: string
-          rating: number
+          rating: number | null
           sort_order: number
           updated_at: string
         }
@@ -280,9 +292,9 @@ export type Database = {
           created_at?: string
           id?: string
           location?: string | null
-          message: string
+          message?: string | null
           name: string
-          rating?: number
+          rating?: number | null
           sort_order?: number
           updated_at?: string
         }
@@ -290,9 +302,9 @@ export type Database = {
           created_at?: string
           id?: string
           location?: string | null
-          message?: string
+          message?: string | null
           name?: string
-          rating?: number
+          rating?: number | null
           sort_order?: number
           updated_at?: string
         }

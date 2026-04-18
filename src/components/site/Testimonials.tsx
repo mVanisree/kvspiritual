@@ -34,30 +34,37 @@ export function Testimonials({ items }: { items: Testimonial[] }) {
         </div>
 
         <div className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {items.map((t) => (
-            <figure
-              key={t.id}
-              className="relative flex h-full flex-col rounded-3xl border border-border bg-card p-7 shadow-card-soft transition-smooth hover:-translate-y-1 hover:shadow-elegant"
-            >
-              <Quote className="absolute right-6 top-6 text-gold/30" size={36} />
-              <div className="mb-4 flex gap-1 text-gold">
-                {Array.from({ length: t.rating }).map((_, i) => (
-                  <Star key={i} size={14} fill="currentColor" />
-                ))}
-              </div>
-              <blockquote className="flex-1 text-base italic leading-relaxed text-foreground/85">
-                "{t.message}"
-              </blockquote>
-              <figcaption className="mt-6 border-t border-border pt-4">
-                <div className="font-display text-lg font-semibold text-indigo-deep">{t.name}</div>
-                {t.location && (
-                  <div className="text-xs uppercase tracking-wider text-muted-foreground">
-                    {t.location}
+          {items.map((t) => {
+            const rating = t.rating ?? 0;
+            return (
+              <figure
+                key={t.id}
+                className="relative flex h-full flex-col rounded-3xl border border-border bg-card p-7 shadow-card-soft transition-smooth hover:-translate-y-1 hover:shadow-elegant"
+              >
+                <Quote className="absolute right-6 top-6 text-gold/30" size={36} />
+                {rating > 0 && (
+                  <div className="mb-4 flex gap-1 text-gold">
+                    {Array.from({ length: rating }).map((_, i) => (
+                      <Star key={i} size={14} fill="currentColor" />
+                    ))}
                   </div>
                 )}
-              </figcaption>
-            </figure>
-          ))}
+                {t.message && (
+                  <blockquote className="flex-1 text-base italic leading-relaxed text-foreground/85">
+                    "{t.message}"
+                  </blockquote>
+                )}
+                <figcaption className="mt-6 border-t border-border pt-4">
+                  <div className="font-display text-lg font-semibold text-indigo-deep">{t.name}</div>
+                  {t.location && (
+                    <div className="text-xs uppercase tracking-wider text-muted-foreground">
+                      {t.location}
+                    </div>
+                  )}
+                </figcaption>
+              </figure>
+            );
+          })}
         </div>
       </div>
     </section>

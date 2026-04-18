@@ -5,7 +5,7 @@ import {
   fetchAbout, fetchContact, fetchCourses, fetchProblemCategories, fetchProblems, fetchTestimonials,
   type AboutContent, type ContactInfo, type Course, type Problem, type ProblemCategory, type Testimonial,
 } from "@/lib/queries";
-import { Plus, Trash2, Save, KeyRound, Star } from "lucide-react";
+import { Plus, Trash2, Save, KeyRound, Star, Upload, X } from "lucide-react";
 import {
   fetchVideoTestimonials, fetchCertifications, fetchSetting, fetchProducts,
   toEmbedUrl,
@@ -164,8 +164,10 @@ function CoursesEditor() {
 
   const save = async (c: Course) => {
     setMsg(""); setErr("");
+    if (!c.price?.trim()) return setErr("Actual price is required.");
     const { error } = await supabase.from("courses").update({
-      level: c.level, tier: c.tier, name: c.name, duration: c.duration, price: c.price,
+      level: c.level, tier: c.tier, name: c.name, duration: c.duration,
+      price: c.price, strike_price: c.strike_price?.trim() ? c.strike_price : null,
       features: c.features, whatsapp_message: c.whatsapp_message, sort_order: c.sort_order,
     }).eq("id", c.id);
     if (error) setErr(error.message); else setMsg(`Saved "${c.name}" ✓`);
@@ -198,9 +200,16 @@ function CoursesEditor() {
             <div><label className={labelCls}>Level</label><input type="number" className={inputCls + " mt-1"} value={c.level} onChange={(e) => update(c.id, { level: +e.target.value })} /></div>
             <div><label className={labelCls}>Tier</label><input className={inputCls + " mt-1"} value={c.tier} onChange={(e) => update(c.id, { tier: e.target.value })} /></div>
             <div><label className={labelCls}>Duration</label><input className={inputCls + " mt-1"} value={c.duration} onChange={(e) => update(c.id, { duration: e.target.value })} /></div>
-            <div><label className={labelCls}>Price</label><input className={inputCls + " mt-1"} value={c.price} onChange={(e) => update(c.id, { price: e.target.value })} /></div>
-            <div className="lg:col-span-2"><label className={labelCls}>Name</label><input className={inputCls + " mt-1"} value={c.name} onChange={(e) => update(c.id, { name: e.target.value })} /></div>
-            <div className="lg:col-span-2"><label className={labelCls}>WhatsApp Message</label><input className={inputCls + " mt-1"} value={c.whatsapp_message} onChange={(e) => update(c.id, { whatsapp_message: e.target.value })} /></div>
+            <div>
+              <label className={labelCls}>Actual Price *</label>
+              <input className={inputCls + " mt-1"} value={c.price} placeholder="₹1,999" onChange={(e) => update(c.id, { price: e.target.value })} />
+            </div>
+            <div>
+              <label className={labelCls}>Strike Price (optional)</label>
+              <input className={inputCls + " mt-1"} value={c.strike_price ?? ""} placeholder="₹2,999" onChange={(e) => update(c.id, { strike_price: e.target.value })} />
+            </div>
+            <div className="lg:col-span-3"><label className={labelCls}>Name</label><input className={inputCls + " mt-1"} value={c.name} onChange={(e) => update(c.id, { name: e.target.value })} /></div>
+            <div className="lg:col-span-4"><label className={labelCls}>WhatsApp Message</label><input className={inputCls + " mt-1"} value={c.whatsapp_message} onChange={(e) => update(c.id, { whatsapp_message: e.target.value })} /></div>
             <div className="lg:col-span-4">
               <label className={labelCls}>Features (one per line)</label>
               <textarea rows={4} className={inputCls + " mt-1"} value={c.features.join("\n")}
@@ -264,8 +273,8 @@ function TestimonialsEditor() {
           <div className="grid gap-4 sm:grid-cols-3">
             <div><label className={labelCls}>Name</label><input className={inputCls + " mt-1"} value={t.name} onChange={(e) => update(t.id, { name: e.target.value })} /></div>
             <div><label className={labelCls}>Location</label><input className={inputCls + " mt-1"} value={t.location ?? ""} onChange={(e) => update(t.id, { location: e.target.value })} /></div>
-            <div><label className={labelCls}>Rating (1-5)</label><input type="number" min={1} max={5} className={inputCls + " mt-1"} value={t.rating} onChange={(e) => update(t.id, { rating: +e.target.value })} /></div>
-            <div className="sm:col-span-3"><label className={labelCls}>Message</label><textarea rows={4} className={inputCls + " mt-1"} value={t.message} onChange={(e) => update(t.id, { message: e.target.value })} /></div>
+            <div><label className={labelCls}>Rating (optional, 1-5)</label><input type="number" min={0} max={5} className={inputCls + " mt-1"} value={t.rating ?? ""} placeholder="—" onChange={(e) => update(t.id, { rating: e.target.value === "" ? null : Math.max(1, Math.min(5, +e.target.value)) })} /></div>
+            <div className="sm:col-span-3"><label className={labelCls}>Message (optional)</label><textarea rows={4} className={inputCls + " mt-1"} value={t.message ?? ""} onChange={(e) => update(t.id, { message: e.target.value })} /></div>
           </div>
           <div className="mt-4 flex gap-2">
             <button onClick={() => save(t)} className={btnPrimary}><Save size={14} /> Save</button>
@@ -669,17 +678,57 @@ function FooterEditor() {
 function ProductsEditor() {
   const [items, setItems] = useState<Product[]>([]);
   const [msg, setMsg] = useState(""); const [err, setErr] = useState("");
+  const [uploadingId, setUploadingId] = useState<string | null>(null);
   const reload = () => fetchProducts().then(setItems);
   useEffect(() => { reload(); }, []);
 
   const update = (id: string, patch: Partial<Product>) =>
     setItems((arr) => arr.map((x) => (x.id === id ? { ...x, ...patch } : x)));
 
+  const uploadImage = async (productId: string, file: File) => {
+    setErr(""); setMsg("");
+    if (!file.type.startsWith("image/")) { setErr("Please select an image file."); return; }
+    if (file.size > 5 * 1024 * 1024) { setErr("Image must be under 5MB."); return; }
+    setUploadingId(productId);
+    try {
+      const ext = file.name.split(".").pop() || "jpg";
+      const path = `${productId}/${Date.now()}.${ext}`;
+      const { error: upErr } = await supabase.storage.from("product-images").upload(path, file, { upsert: false });
+      if (upErr) { setErr(upErr.message); return; }
+      const { data: { publicUrl } } = supabase.storage.from("product-images").getPublicUrl(path);
+      const cur = items.find((x) => x.id === productId);
+      if (!cur) return;
+      const existing = (cur.image_urls && cur.image_urls.length > 0) ? cur.image_urls : (cur.image_url ? [cur.image_url] : []);
+      const next = [...existing, publicUrl].slice(0, 3);
+      update(productId, { image_urls: next, image_url: next[0] ?? "" });
+      setMsg("Image uploaded ✓");
+    } finally {
+      setUploadingId(null);
+    }
+  };
+
+  const removeImage = (productId: string, idx: number) => {
+    const cur = items.find((x) => x.id === productId);
+    if (!cur) return;
+    const list = (cur.image_urls && cur.image_urls.length > 0) ? cur.image_urls : (cur.image_url ? [cur.image_url] : []);
+    const next = list.filter((_, i) => i !== idx);
+    update(productId, { image_urls: next, image_url: next[0] ?? "" });
+  };
+
   const save = async (p: Product) => {
     setMsg(""); setErr("");
+    const imgs = (p.image_urls && p.image_urls.length > 0) ? p.image_urls : (p.image_url ? [p.image_url] : []);
+    if (!p.title?.trim()) return setErr("Title is required.");
+    if (!p.description?.trim()) return setErr("Description is required.");
+    if (imgs.length < 1) return setErr("At least 1 image is required.");
+    if (imgs.length > 3) return setErr("Maximum 3 images allowed.");
     const { error } = await supabase.from("products").update({
-      image_url: p.image_url, title: p.title, description: p.description,
-      feedback: p.feedback, rating: p.rating, sort_order: p.sort_order,
+      image_url: imgs[0], image_urls: imgs,
+      title: p.title, description: p.description,
+      feedback: p.feedback ?? "", rating: (p.rating ?? null) as number,
+      whatsapp_number: p.whatsapp_number?.trim() || null,
+      whatsapp_message: p.whatsapp_message?.trim() || null,
+      sort_order: p.sort_order,
     }).eq("id", p.id);
     if (error) setErr(error.message); else setMsg(`Saved "${p.title}" ✓`);
   };
@@ -690,8 +739,10 @@ function ProductsEditor() {
   };
   const add = async () => {
     const { error } = await supabase.from("products").insert({
-      image_url: "", title: "New Product", description: "Short product description…",
-      feedback: "Customer feedback line…", rating: 5, sort_order: items.length + 1,
+      title: "New Product",
+      description: "Short product description…",
+      image_urls: [],
+      sort_order: items.length + 1,
     });
     if (error) setErr(error.message); else reload();
   };
@@ -700,7 +751,7 @@ function ProductsEditor() {
     <div className="space-y-5">
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">
-          Products instantly appear on the website Store section.
+          Upload 1–3 images per product. Buy Now button opens WhatsApp with the product name.
         </p>
         <button onClick={add} className={btnPrimary}><Plus size={14} /> Add Product</button>
       </div>
@@ -713,69 +764,107 @@ function ProductsEditor() {
       )}
 
       <div className="grid gap-5 lg:grid-cols-2">
-        {items.map((p) => (
-          <div key={p.id} className={cardCls + " space-y-3"}>
-            <div className="grid gap-3 sm:grid-cols-[120px_1fr]">
-              <div className="aspect-square overflow-hidden rounded-xl border border-border bg-secondary/40">
-                {p.image_url ? (
-                  <img src={p.image_url} alt={p.title} className="h-full w-full object-cover" />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center text-xs text-muted-foreground">
-                    No image
-                  </div>
-                )}
-              </div>
-              <div className="space-y-2">
-                <div>
-                  <label className={labelCls}>Image URL</label>
-                  <input className={inputCls + " mt-1"} value={p.image_url}
-                         onChange={(e) => update(p.id, { image_url: e.target.value })}
-                         placeholder="https://..." />
-                </div>
-                <div>
-                  <label className={labelCls}>Title</label>
-                  <input className={inputCls + " mt-1"} value={p.title}
-                         onChange={(e) => update(p.id, { title: e.target.value })} />
-                </div>
-              </div>
-            </div>
-            <div>
-              <label className={labelCls}>Description</label>
-              <textarea rows={2} className={inputCls + " mt-1"} value={p.description}
-                        onChange={(e) => update(p.id, { description: e.target.value })} />
-            </div>
-            <div>
-              <label className={labelCls}>Feedback (1-line review)</label>
-              <input className={inputCls + " mt-1"} value={p.feedback}
-                     onChange={(e) => update(p.id, { feedback: e.target.value })} />
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2">
+        {items.map((p) => {
+          const imgs = (p.image_urls && p.image_urls.length > 0) ? p.image_urls : (p.image_url ? [p.image_url] : []);
+          const isUploading = uploadingId === p.id;
+          return (
+            <div key={p.id} className={cardCls + " space-y-3"}>
               <div>
-                <label className={labelCls}>Rating (1-5)</label>
-                <div className="mt-1 flex items-center gap-2">
-                  <input type="number" min={1} max={5} className={inputCls + " w-20"}
-                         value={p.rating}
-                         onChange={(e) => update(p.id, { rating: Math.max(1, Math.min(5, +e.target.value)) })} />
-                  <div className="flex gap-0.5 text-gold">
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Star key={i} size={16} fill={i < p.rating ? "currentColor" : "none"}
-                            className={i < p.rating ? "" : "text-muted-foreground/30"} />
-                    ))}
-                  </div>
+                <label className={labelCls}>Images ({imgs.length}/3) *</label>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {imgs.map((url, i) => (
+                    <div key={i} className="relative h-24 w-24 overflow-hidden rounded-xl border border-border">
+                      <img src={url} alt="" className="h-full w-full object-cover" />
+                      <button
+                        type="button"
+                        onClick={() => removeImage(p.id, i)}
+                        className="absolute right-1 top-1 rounded-full bg-black/60 p-1 text-white hover:bg-destructive"
+                        aria-label="Remove image"
+                      >
+                        <X size={12} />
+                      </button>
+                    </div>
+                  ))}
+                  {imgs.length < 3 && (
+                    <label className="flex h-24 w-24 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-border text-xs text-muted-foreground hover:border-gold hover:text-gold">
+                      {isUploading ? "Uploading…" : (<><Upload size={16} /> Upload</>)}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        disabled={isUploading}
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          if (f) uploadImage(p.id, f);
+                          e.target.value = "";
+                        }}
+                      />
+                    </label>
+                  )}
                 </div>
+              </div>
+
+              <div>
+                <label className={labelCls}>Title *</label>
+                <input className={inputCls + " mt-1"} value={p.title}
+                       onChange={(e) => update(p.id, { title: e.target.value })} />
               </div>
               <div>
-                <label className={labelCls}>Sort Order</label>
-                <input type="number" className={inputCls + " mt-1"} value={p.sort_order}
-                       onChange={(e) => update(p.id, { sort_order: +e.target.value })} />
+                <label className={labelCls}>Description *</label>
+                <textarea rows={2} className={inputCls + " mt-1"} value={p.description}
+                          onChange={(e) => update(p.id, { description: e.target.value })} />
+              </div>
+              <div>
+                <label className={labelCls}>Feedback (optional)</label>
+                <input className={inputCls + " mt-1"} value={p.feedback ?? ""}
+                       onChange={(e) => update(p.id, { feedback: e.target.value })} />
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label className={labelCls}>Rating (optional, 1-5)</label>
+                  <div className="mt-1 flex items-center gap-2">
+                    <input type="number" min={0} max={5} className={inputCls + " w-20"}
+                           value={p.rating ?? ""}
+                           placeholder="—"
+                           onChange={(e) => update(p.id, { rating: e.target.value === "" ? null : Math.max(1, Math.min(5, +e.target.value)) })} />
+                    <div className="flex gap-0.5 text-gold">
+                      {Array.from({ length: 5 }).map((_, i) => (
+                        <Star key={i} size={16} fill={i < (p.rating ?? 0) ? "currentColor" : "none"}
+                              className={i < (p.rating ?? 0) ? "" : "text-muted-foreground/30"} />
+                      ))}
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <label className={labelCls}>Sort Order</label>
+                  <input type="number" className={inputCls + " mt-1"} value={p.sort_order}
+                         onChange={(e) => update(p.id, { sort_order: +e.target.value })} />
+                </div>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2 rounded-xl border border-border bg-secondary/30 p-3">
+                <div>
+                  <label className={labelCls}>Buy Now WhatsApp Number</label>
+                  <input className={inputCls + " mt-1"} value={p.whatsapp_number ?? ""}
+                         placeholder="7036031795 (default)"
+                         onChange={(e) => update(p.id, { whatsapp_number: e.target.value })} />
+                </div>
+                <div>
+                  <label className={labelCls}>Buy Now Message Template</label>
+                  <input className={inputCls + " mt-1"} value={p.whatsapp_message ?? ""}
+                         placeholder={`Hi I want to buy ${p.title}`}
+                         onChange={(e) => update(p.id, { whatsapp_message: e.target.value })} />
+                </div>
+              </div>
+
+              <div className="flex gap-2 pt-1">
+                <button onClick={() => save(p)} className={btnPrimary}><Save size={14} /> Save</button>
+                <button onClick={() => remove(p.id)} className={btnDanger}><Trash2 size={12} /> Delete</button>
               </div>
             </div>
-            <div className="flex gap-2 pt-1">
-              <button onClick={() => save(p)} className={btnPrimary}><Save size={14} /> Save</button>
-              <button onClick={() => remove(p.id)} className={btnDanger}><Trash2 size={12} /> Delete</button>
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
