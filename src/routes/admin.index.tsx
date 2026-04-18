@@ -104,24 +104,44 @@ function Notice({ msg, kind = "ok" }: { msg: string; kind?: "ok" | "err" }) {
 
 function AboutEditor() {
   const [data, setData] = useState<AboutContent | null>(null);
+  const [loaded, setLoaded] = useState(false);
   const [msg, setMsg] = useState(""); const [err, setErr] = useState("");
 
-  useEffect(() => { fetchAbout().then(setData); }, []);
+  useEffect(() => {
+    fetchAbout().then((d) => {
+      setData(d ?? { id: "", founder_name: "", description: "", photo_url: null });
+      setLoaded(true);
+    });
+  }, []);
 
   const save = async () => {
     if (!data) return;
     setMsg(""); setErr("");
-    const { error } = await supabase.from("about_content")
-      .update({
-        founder_name: data.founder_name,
-        description: data.description,
-        photo_url: data.photo_url,
-      })
-      .eq("id", data.id);
-    if (error) setErr(error.message); else setMsg("Saved ✓");
+    if (data.id) {
+      const { error } = await supabase.from("about_content")
+        .update({
+          founder_name: data.founder_name,
+          description: data.description,
+          photo_url: data.photo_url,
+        })
+        .eq("id", data.id);
+      if (error) { setErr(error.message); return; }
+    } else {
+      const { data: inserted, error } = await supabase.from("about_content")
+        .insert({
+          founder_name: data.founder_name || "Founder",
+          description: data.description || "",
+          photo_url: data.photo_url,
+        })
+        .select()
+        .single();
+      if (error) { setErr(error.message); return; }
+      if (inserted) setData(inserted as AboutContent);
+    }
+    setMsg("Saved ✓");
   };
 
-  if (!data) return <div className="text-muted-foreground">Loading…</div>;
+  if (!loaded || !data) return <div className="text-muted-foreground">Loading…</div>;
 
   return (
     <div className={cardCls + " space-y-5"}>
@@ -209,9 +229,10 @@ function CoursesEditor() {
             <div className="lg:col-span-3"><label className={labelCls}>Name</label><input className={inputCls + " mt-1"} value={c.name} onChange={(e) => update(c.id, { name: e.target.value })} /></div>
             <div className="lg:col-span-4"><label className={labelCls}>WhatsApp Message</label><input className={inputCls + " mt-1"} value={c.whatsapp_message} onChange={(e) => update(c.id, { whatsapp_message: e.target.value })} /></div>
             <div className="lg:col-span-4">
-              <label className={labelCls}>Features (one per line)</label>
-              <textarea rows={4} className={inputCls + " mt-1"} value={c.features.join("\n")}
-                        onChange={(e) => update(c.id, { features: e.target.value.split("\n").filter(Boolean) })} />
+              <label className={labelCls}>Features (one per line — press Enter for new line)</label>
+              <textarea rows={5} className={inputCls + " mt-1 font-mono text-sm"} value={c.features.join("\n")}
+                        placeholder={"Feature 1\nFeature 2\nFeature 3"}
+                        onChange={(e) => update(c.id, { features: e.target.value.split("\n") })} />
             </div>
           </div>
           <div className="mt-4 flex gap-2">
@@ -385,21 +406,40 @@ function ProblemsEditor() {
 
 function ContactEditor() {
   const [data, setData] = useState<ContactInfo | null>(null);
+  const [loaded, setLoaded] = useState(false);
   const [msg, setMsg] = useState(""); const [err, setErr] = useState("");
-  useEffect(() => { fetchContact().then(setData); }, []);
+  useEffect(() => {
+    fetchContact().then((d) => {
+      setData(d ?? {
+        id: "", phone: "", phonepe: null, email: "",
+        instagram_url: null, youtube_url: null,
+        whatsapp_community_url: null, whatsapp_number: "",
+      });
+      setLoaded(true);
+    });
+  }, []);
 
   const save = async () => {
     if (!data) return;
     setMsg(""); setErr("");
-    const { error } = await supabase.from("contact_info").update({
-      phone: data.phone, phonepe: data.phonepe, email: data.email,
+    const payload = {
+      phone: data.phone || "", phonepe: data.phonepe, email: data.email || "",
       instagram_url: data.instagram_url, youtube_url: data.youtube_url,
-      whatsapp_community_url: data.whatsapp_community_url, whatsapp_number: data.whatsapp_number,
-    }).eq("id", data.id);
-    if (error) setErr(error.message); else setMsg("Saved ✓");
+      whatsapp_community_url: data.whatsapp_community_url,
+      whatsapp_number: data.whatsapp_number || "",
+    };
+    if (data.id) {
+      const { error } = await supabase.from("contact_info").update(payload).eq("id", data.id);
+      if (error) { setErr(error.message); return; }
+    } else {
+      const { data: inserted, error } = await supabase.from("contact_info").insert(payload).select().single();
+      if (error) { setErr(error.message); return; }
+      if (inserted) setData(inserted as ContactInfo);
+    }
+    setMsg("Saved ✓");
   };
 
-  if (!data) return <div className="text-muted-foreground">Loading…</div>;
+  if (!loaded || !data) return <div className="text-muted-foreground">Loading…</div>;
 
   const fields: [keyof ContactInfo, string][] = [
     ["phone", "Phone"], ["whatsapp_number", "WhatsApp Number (with country code)"],
