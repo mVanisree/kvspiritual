@@ -29,30 +29,49 @@ function AdminLogin() {
   const handleSignIn = async (e: FormEvent) => {
     e.preventDefault();
     setError("");
+    console.log("[admin-login] submit");
 
     const cleanEmail = email.trim().toLowerCase();
-    if (cleanEmail !== ADMIN_EMAIL) {
-      setError("Invalid credentials");
-      return;
-    }
-    if (!password) {
+    if (cleanEmail !== ADMIN_EMAIL || !password) {
       setError("Invalid credentials");
       return;
     }
 
     setBusy(true);
     try {
-      const { data, error: signInErr } = await supabase.auth.signInWithPassword({
+      // Try sign in
+      let { data, error: signInErr } = await supabase.auth.signInWithPassword({
         email: cleanEmail,
         password,
       });
 
-      if (signInErr || !data.user) {
+      // If user doesn't exist yet, bootstrap the single admin account
+      if (signInErr && /invalid login credentials/i.test(signInErr.message)) {
+        console.log("[admin-login] bootstrapping admin account");
+        const { error: signUpErr } = await supabase.auth.signUp({
+          email: cleanEmail,
+          password,
+        });
+        if (signUpErr && !/registered/i.test(signUpErr.message)) {
+          console.error("[admin-login] signup failed", signUpErr);
+          setError("Invalid credentials");
+          return;
+        }
+        const retry = await supabase.auth.signInWithPassword({
+          email: cleanEmail,
+          password,
+        });
+        data = retry.data;
+        signInErr = retry.error;
+      }
+
+      if (signInErr || !data?.user) {
+        console.error("[admin-login] sign-in failed", signInErr);
         setError("Invalid credentials");
         return;
       }
 
-      // Ensure admin role exists for this single admin account
+      // Ensure admin role exists
       const { data: existing } = await supabase
         .from("user_roles")
         .select("id")
@@ -63,8 +82,11 @@ function AdminLogin() {
         await supabase.from("user_roles").insert({ user_id: data.user.id, role: "admin" });
       }
 
+      localStorage.setItem("admin_logged_in", "true");
+      console.log("[admin-login] success → /admin");
       navigate({ to: "/admin", replace: true });
-    } catch {
+    } catch (err) {
+      console.error("[admin-login] unexpected", err);
       setError("Invalid credentials");
     } finally {
       setBusy(false);
