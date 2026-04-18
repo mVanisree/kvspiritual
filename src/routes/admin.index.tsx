@@ -3,14 +3,12 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import {
   fetchAbout, fetchContact, fetchCourses, fetchProblemCategories, fetchProblems, fetchTestimonials,
-  type AboutContent, type ContactInfo, type Course, type Problem, type ProblemCategory, type Testimonial,
-} from "@/lib/queries";
-import { Plus, Trash2, Save, KeyRound, Star, Upload, X } from "lucide-react";
-import {
   fetchVideoTestimonials, fetchCertifications, fetchSetting, fetchProducts,
   toEmbedUrl,
+  type AboutContent, type ContactInfo, type Course, type Problem, type ProblemCategory, type Testimonial,
   type VideoTestimonial, type Certification, type Product,
 } from "@/lib/queries";
+import { Plus, Trash2, Save, KeyRound, Star, Upload, X } from "lucide-react";
 
 export const Route = createFileRoute("/admin/")({
   component: AdminDashboard,
