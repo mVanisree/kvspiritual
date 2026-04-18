@@ -20,35 +20,36 @@ export function About({ data }: { data: AboutContent | null }) {
       />
       <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-6 sm:px-8 lg:grid-cols-12">
         <div ref={ref} className="reveal lg:col-span-5">
-          <div className="relative mx-auto max-w-md">
+  <div className="relative mx-auto max-w-md">
 
-  {/* Background glow (ONLY ONE, behind image) */}
-  <div
-    className="absolute -inset-4 rounded-[2rem] opacity-60 blur-2xl -z-10"
-    style={{ background: "var(--gradient-gold)" }}
-  />
+    {/* Background glow */}
+    <div
+      className="absolute -inset-4 rounded-[2rem] opacity-60 blur-2xl -z-10"
+      style={{ background: "var(--gradient-gold)" }}
+    />
 
-  {/* Image or fallback */}
-  <div className="relative w-full flex justify-center items-center py-6">
-    {data?.photo_url ? (
-      <img
-        src={data.photo_url}
-        alt="Founder"
-        className="w-[250px] h-auto rounded-xl object-cover"
-      />
-    ) : (
-      <div className="flex aspect-[4/5] w-[250px] items-center justify-center bg-gradient-to-br from-indigo-deep/10 to-gold/10 text-4xl text-gold/60">
-        {(data?.founder_name || "K").charAt(0)}
-      </div>
-    )}
+    {/* Image */}
+    <div className="relative w-full flex justify-center items-center py-6">
+      {data?.photo_url ? (
+        <img
+          src={data.photo_url}
+          alt="Founder"
+          className="w-[250px] h-auto rounded-xl object-cover"
+        />
+      ) : (
+        <div className="flex aspect-[4/5] w-[250px] items-center justify-center bg-gradient-to-br from-indigo-deep/10 to-gold/10 text-4xl text-gold/60">
+          {(data?.founder_name || "K").charAt(0)}
+        </div>
+      )}
+    </div>
+
+    {/* FIXED: now inside container */}
+    <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-gold-grad px-5 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-[oklch(0.18_0.05_280)] shadow-glow-gold">
+      Founder
+    </div>
+
   </div>
 </div>
-            <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-gold-grad px-5 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-[oklch(0.18_0.05_280)] shadow-glow-gold">
-              Founder
-            </div>
-          </div>
-        </div>
-
         <div className="lg:col-span-7">
           <p className="mb-3 text-xs font-medium uppercase tracking-[0.3em] text-gold">
             About the Healer
