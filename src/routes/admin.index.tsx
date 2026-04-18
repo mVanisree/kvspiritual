@@ -6,18 +6,28 @@ import {
   type AboutContent, type ContactInfo, type Course, type Problem, type ProblemCategory, type Testimonial,
 } from "@/lib/queries";
 import { Plus, Trash2, Save, KeyRound } from "lucide-react";
+import {
+  fetchVideoTestimonials, fetchCertifications, fetchSetting,
+  toEmbedUrl,
+  type VideoTestimonial, type Certification,
+} from "@/lib/queries";
 
 export const Route = createFileRoute("/admin/")({
   component: AdminDashboard,
 });
 
-type Tab = "about" | "courses" | "testimonials" | "problems" | "contact" | "password";
+type Tab =
+  | "about" | "courses" | "testimonials" | "videos"
+  | "problems" | "certifications" | "footer" | "contact" | "password";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "about", label: "About" },
   { id: "courses", label: "Courses" },
   { id: "testimonials", label: "Testimonials" },
+  { id: "videos", label: "Video Testimonials" },
   { id: "problems", label: "Problems" },
+  { id: "certifications", label: "Certifications" },
+  { id: "footer", label: "Footer" },
   { id: "contact", label: "Contact" },
   { id: "password", label: "Password" },
 ];
@@ -51,7 +61,10 @@ function AdminDashboard() {
         {tab === "about" && <AboutEditor />}
         {tab === "courses" && <CoursesEditor />}
         {tab === "testimonials" && <TestimonialsEditor />}
+        {tab === "videos" && <VideoTestimonialsEditor />}
         {tab === "problems" && <ProblemsEditor />}
+        {tab === "certifications" && <CertificationsEditor />}
+        {tab === "footer" && <FooterEditor />}
         {tab === "contact" && <ContactEditor />}
         {tab === "password" && <PasswordEditor />}
       </div>
