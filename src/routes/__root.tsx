@@ -56,12 +56,7 @@ export const Route = createRootRoute({
         href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap",
         media: "print",
         onLoad: "this.media='all'",
-      },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap",
-        // Fallback inside noscript handled below
-      },
+      } as unknown as React.LinkHTMLAttributes<HTMLLinkElement>,
     ],
   }),
   shellComponent: RootShell,
