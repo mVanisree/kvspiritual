@@ -2,8 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-@import "tw-animate-css";
-
 html, body {
   overflow-x: hidden;
   max-width: 100%;
