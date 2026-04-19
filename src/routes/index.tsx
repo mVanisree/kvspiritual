@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useState, lazy, Suspense } from "react";
 import {
   fetchAbout, fetchContact, fetchCourses, fetchProblemCategories, fetchProblems, fetchTestimonials,
   fetchVideoTestimonials, fetchCertifications, fetchSetting, fetchProducts,
@@ -9,17 +9,19 @@ import {
 import { Header } from "@/components/site/Header";
 import { Hero } from "@/components/site/Hero";
 import { About } from "@/components/site/About";
-import { Courses } from "@/components/site/Courses";
-import { TrustBand } from "@/components/site/TrustBand";
-import { Problems } from "@/components/site/Problems";
-import { Services } from "@/components/site/Services";
-import { Testimonials } from "@/components/site/Testimonials";
-import { VideoTestimonials } from "@/components/site/VideoTestimonials";
-import { Certifications } from "@/components/site/Certifications";
-import { Products } from "@/components/site/Products";
-import { Contact } from "@/components/site/Contact";
-import { Footer } from "@/components/site/Footer";
-import { WhatsAppFloat } from "@/components/site/WhatsAppFloat";
+
+// Lazy-load below-the-fold sections to reduce initial JS and hydration work
+const Courses = lazy(() => import("@/components/site/Courses").then(m => ({ default: m.Courses })));
+const TrustBand = lazy(() => import("@/components/site/TrustBand").then(m => ({ default: m.TrustBand })));
+const Problems = lazy(() => import("@/components/site/Problems").then(m => ({ default: m.Problems })));
+const Services = lazy(() => import("@/components/site/Services").then(m => ({ default: m.Services })));
+const Testimonials = lazy(() => import("@/components/site/Testimonials").then(m => ({ default: m.Testimonials })));
+const VideoTestimonials = lazy(() => import("@/components/site/VideoTestimonials").then(m => ({ default: m.VideoTestimonials })));
+const Certifications = lazy(() => import("@/components/site/Certifications").then(m => ({ default: m.Certifications })));
+const Products = lazy(() => import("@/components/site/Products").then(m => ({ default: m.Products })));
+const Contact = lazy(() => import("@/components/site/Contact").then(m => ({ default: m.Contact })));
+const Footer = lazy(() => import("@/components/site/Footer").then(m => ({ default: m.Footer })));
+const WhatsAppFloat = lazy(() => import("@/components/site/WhatsAppFloat").then(m => ({ default: m.WhatsAppFloat })));
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -56,18 +58,22 @@ function Index() {
       <main>
         <Hero />
         <About data={about} />
-        <Courses courses={courses} contact={contact} />
-        <TrustBand />
-        <Problems categories={categories} problems={problems} />
-        <Services />
-        <Testimonials items={testimonials} />
-        <VideoTestimonials items={videos} />
-        <Products items={products} />
-        <Certifications items={certs} />
-        <Contact contact={contact} />
+        <Suspense fallback={null}>
+          <Courses courses={courses} contact={contact} />
+          <TrustBand />
+          <Problems categories={categories} problems={problems} />
+          <Services />
+          <Testimonials items={testimonials} />
+          <VideoTestimonials items={videos} />
+          <Products items={products} />
+          <Certifications items={certs} />
+          <Contact contact={contact} />
+        </Suspense>
       </main>
-      <Footer contact={contact} trustText={trustText} />
-      <WhatsAppFloat number={contact?.whatsapp_number || "7036031795"} />
+      <Suspense fallback={null}>
+        <Footer contact={contact} trustText={trustText} />
+        <WhatsAppFloat number={contact?.whatsapp_number || "7036031795"} />
+      </Suspense>
     </div>
   );
 }
