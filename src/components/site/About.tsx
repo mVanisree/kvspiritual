@@ -28,19 +28,22 @@ export function About({ data }: { data: AboutContent | null }) {
       style={{ background: "var(--gradient-gold)" }}
     />
 
-    {/* Image */}
+    {/* Image — always render <img>; key forces refresh on async URL update */}
     <div className="relative w-full flex justify-center items-center py-6">
-      {data?.photo_url ? (
-        <img
-          src={data.photo_url}
-          alt="Founder"
-          className="w-[250px] h-auto rounded-xl object-cover"
-        />
-      ) : (
-        <div className="flex aspect-[4/5] w-[250px] items-center justify-center bg-gradient-to-br from-indigo-deep/10 to-gold/10 text-4xl text-gold/60">
-          {(data?.founder_name || "K").charAt(0)}
-        </div>
-      )}
+      <img
+        key={data?.photo_url || "founder-placeholder"}
+        src={
+          data?.photo_url ||
+          `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 250'><rect width='200' height='250' fill='%23eee5c8'/><text x='50%25' y='50%25' font-size='80' text-anchor='middle' dy='.35em' fill='%23b89b3a' font-family='serif'>${(data?.founder_name || "K").charAt(0)}</text></svg>`
+        }
+        alt={data?.founder_name || "Founder"}
+        loading="eager"
+        className="w-[250px] h-auto rounded-xl object-cover"
+        onError={(e) => {
+          // eslint-disable-next-line no-console
+          console.warn("[About] image load failed:", (e.target as HTMLImageElement).src);
+        }}
+      />
     </div>
 
     {/* FIXED: now inside container */}

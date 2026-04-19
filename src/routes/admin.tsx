@@ -17,23 +17,33 @@ function AdminLayout() {
 
   useEffect(() => {
     if (loading) return;
-    // Not logged in or not admin → must be on login page
     if ((!user || !isAdmin) && !isLoginRoute) {
       navigate({ to: "/admin/login", replace: true });
     }
-    // Logged-in admin landing on /admin/login → send to dashboard
     if (user && isAdmin && isLoginRoute) {
       navigate({ to: "/admin", replace: true });
     }
   }, [user, isAdmin, loading, isLoginRoute, navigate]);
 
-  // Login page renders standalone (no shell)
-  if (isLoginRoute) return <Outlet />;
-
-  if (loading || !user || !isAdmin) {
+  // While auth is resolving, show spinner — never render login or dashboard.
+  if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-hero text-white">
-        <div className="font-display text-lg opacity-70">Loading admin…</div>
+        <div className="flex items-center gap-3 font-display text-lg opacity-80">
+          <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-gold" />
+          Checking access…
+        </div>
+      </div>
+    );
+  }
+
+  // Login page renders standalone (no shell) — only after loading completes.
+  if (isLoginRoute) return <Outlet />;
+
+  if (!user || !isAdmin) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-hero text-white">
+        <div className="font-display text-lg opacity-70">Redirecting…</div>
       </div>
     );
   }
