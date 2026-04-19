@@ -62,7 +62,6 @@ function AdminLogin() {
         return;
       }
 
-      localStorage.setItem("admin_logged_in", "true");
       console.log("[admin-login] success → /admin");
       navigate({ to: "/admin", replace: true });
     } catch (err) {
