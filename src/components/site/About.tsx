@@ -19,7 +19,7 @@ export function About({ data }: { data: AboutContent | null }) {
         style={{ background: "var(--gradient-gold)" }}
       />
       <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-6 sm:px-8 lg:grid-cols-12">
-        <div ref={ref} className="reveal lg:col-span-5">
+        <div ref={ref} className="lg:col-span-5">
   <div className="relative mx-auto max-w-md">
 
     {/* Background glow */}
