@@ -9,8 +9,6 @@ export const Route = createFileRoute("/admin/login")({
   component: AdminLogin,
 });
 
-const ADMIN_EMAIL = "imaginationnandyala@gmail.com";
-
 function AdminLogin() {
   const { user, isAdmin, loading } = useAuth();
   const navigate = useNavigate();
@@ -32,54 +30,36 @@ function AdminLogin() {
     console.log("[admin-login] submit");
 
     const cleanEmail = email.trim().toLowerCase();
-    if (cleanEmail !== ADMIN_EMAIL || !password) {
+    if (!cleanEmail || !password) {
       setError("Invalid credentials");
       return;
     }
 
     setBusy(true);
     try {
-      // Try sign in
-      let { data, error: signInErr } = await supabase.auth.signInWithPassword({
+      const { data, error: signInErr } = await supabase.auth.signInWithPassword({
         email: cleanEmail,
         password,
       });
 
-      // If user doesn't exist yet, bootstrap the single admin account
-      if (signInErr && /invalid login credentials/i.test(signInErr.message)) {
-        console.log("[admin-login] bootstrapping admin account");
-        const { error: signUpErr } = await supabase.auth.signUp({
-          email: cleanEmail,
-          password,
-        });
-        if (signUpErr && !/registered/i.test(signUpErr.message)) {
-          console.error("[admin-login] signup failed", signUpErr);
-          setError("Invalid credentials");
-          return;
-        }
-        const retry = await supabase.auth.signInWithPassword({
-          email: cleanEmail,
-          password,
-        });
-        data = retry.data;
-        signInErr = retry.error;
-      }
-
       if (signInErr || !data?.user) {
-        console.error("[admin-login] sign-in failed", signInErr);
+        console.error("[admin-login] sign-in failed");
         setError("Invalid credentials");
         return;
       }
 
-      // Ensure admin role exists
+      // Verify admin role server-side via RLS-protected query
       const { data: existing } = await supabase
         .from("user_roles")
         .select("id")
         .eq("user_id", data.user.id)
         .eq("role", "admin")
         .maybeSingle();
+
       if (!existing) {
-        await supabase.from("user_roles").insert({ user_id: data.user.id, role: "admin" });
+        await supabase.auth.signOut();
+        setError("Invalid credentials");
+        return;
       }
 
       localStorage.setItem("admin_logged_in", "true");
