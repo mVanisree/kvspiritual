@@ -47,17 +47,12 @@ export const Route = createRootRoute({
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "preconnect", href: "https://czvqvccodwjkxommbyyw.supabase.co", crossOrigin: "anonymous" },
+    ],
+    scripts: [
       {
-        rel: "preload",
-        as: "style",
-        href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap",
+        children:
+          "(function(){var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap';l.media='print';l.onload=function(){l.media='all'};document.head.appendChild(l);})();",
       },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap",
-        media: "print",
-        onLoad: "this.media='all'",
-      } as unknown as React.LinkHTMLAttributes<HTMLLinkElement>,
     ],
   }),
   shellComponent: RootShell,
