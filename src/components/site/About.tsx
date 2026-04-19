@@ -38,6 +38,8 @@ export function About({ data }: { data: AboutContent | null }) {
         }
         alt={data?.founder_name || "Founder"}
         loading="eager"
+        width={250}
+        height={295}
         className="w-[250px] h-auto rounded-xl object-cover"
         onError={(e) => {
           // eslint-disable-next-line no-console
