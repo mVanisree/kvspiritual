@@ -88,6 +88,15 @@ function ProductCard({ p }: { p: Product }) {
           </blockquote>
         )}
 
+        {p.price && (
+          <div className="mt-4 flex items-baseline gap-2">
+            <span className="font-display text-2xl font-semibold gold-text-grad">{p.price}</span>
+            {p.strike_price && (
+              <span className="text-sm text-muted-foreground line-through">{p.strike_price}</span>
+            )}
+          </div>
+        )}
+
         <a
           href={buyHref}
           target="_blank"
