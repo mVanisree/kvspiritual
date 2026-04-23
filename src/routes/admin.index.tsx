@@ -878,6 +878,7 @@ function ProductsEditor() {
     const { error } = await supabase.from("products").insert({
       title: "New Product",
       description: "Short product description…",
+      price: "",
       image_urls: [],
       sort_order: items.length + 1,
     });
@@ -955,6 +956,21 @@ function ProductsEditor() {
                 <label className={labelCls}>Feedback (optional)</label>
                 <input className={inputCls + " mt-1"} value={p.feedback ?? ""}
                        onChange={(e) => update(p.id, { feedback: e.target.value })} />
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label className={labelCls}>Price *</label>
+                  <input className={inputCls + " mt-1"} value={p.price ?? ""}
+                         placeholder="₹1,999"
+                         onChange={(e) => update(p.id, { price: e.target.value })} />
+                </div>
+                <div>
+                  <label className={labelCls}>Strike Price (optional)</label>
+                  <input className={inputCls + " mt-1"} value={p.strike_price ?? ""}
+                         placeholder="₹3,999"
+                         onChange={(e) => update(p.id, { strike_price: e.target.value })} />
+                </div>
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
