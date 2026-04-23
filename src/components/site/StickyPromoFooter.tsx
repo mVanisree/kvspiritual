@@ -47,39 +47,41 @@ export function StickyPromoFooter({ config }: { config: StickyPromoConfig }) {
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-[60] pointer-events-none">
-      <div className="mx-auto max-w-6xl px-3 pb-3 sm:px-4 sm:pb-4">
+      <div className="mx-auto max-w-6xl px-2 pb-2 sm:px-4 sm:pb-4">
         <div
-          className="pointer-events-auto relative overflow-hidden rounded-2xl border border-gold/30 bg-[oklch(0.18_0.05_280)]/90 px-4 py-3 text-white shadow-elegant backdrop-blur-xl sm:px-6 sm:py-4"
+          className="pointer-events-auto relative overflow-hidden rounded-2xl border border-gold/30 bg-[oklch(0.15_0.05_280)]/92 px-3 py-2.5 text-white shadow-elegant backdrop-blur-xl sm:px-6 sm:py-3.5"
           role="region"
           aria-label="Limited time offer"
         >
           {/* Gold accent glow */}
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_120%_at_50%_0%,oklch(0.85_0.15_85/0.18),transparent_70%)]" />
 
-          <div className="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-5">
+          <div className="relative flex items-center justify-between gap-2 sm:gap-5">
             {/* Left: Program + price */}
-            <div className="flex items-center gap-3 min-w-0">
+            <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
               <span className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold/15 text-gold sm:flex">
                 <Sparkles size={18} />
               </span>
               <div className="min-w-0">
-                <p className="truncate font-display text-sm font-semibold text-white sm:text-base">
+                <p className="truncate font-display text-sm font-semibold leading-tight text-white sm:text-base">
                   {config.program}
                 </p>
                 {config.price && (
-                  <p className="text-xs text-white/70">
-                    Starting at{" "}
-                    <span className="font-semibold gold-text-grad">{config.price}</span>
+                  <p className="mt-0.5 flex items-baseline gap-1.5 text-[11px] text-white/60 sm:text-xs">
+                    <span>From</span>
+                    <span className="font-sans text-base font-extrabold tracking-tight text-gold tabular-nums sm:text-lg">
+                      {config.price}
+                    </span>
                   </p>
                 )}
               </div>
             </div>
 
-            {/* Middle: countdown */}
+            {/* Middle: countdown — hidden on very small screens */}
             {parts && (
-              <div className="flex items-center justify-center gap-2 text-white/90">
+              <div className="hidden items-center gap-1.5 text-white/90 md:flex">
                 <Clock size={14} className="text-gold" />
-                <div className="flex items-center gap-1 font-mono text-sm tabular-nums sm:text-base">
+                <div className="flex items-center gap-1 font-sans text-sm tabular-nums">
                   {parts.days > 0 && (
                     <>
                       <TimeBox value={parts.days} label="d" />
@@ -96,12 +98,20 @@ export function StickyPromoFooter({ config }: { config: StickyPromoConfig }) {
             )}
 
             {/* Right: CTA + close */}
-            <div className="flex items-center gap-2 sm:gap-3">
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
+              {/* Compact mobile timer */}
+              {parts && (
+                <span className="inline-flex items-center gap-1 rounded-md bg-white/5 px-1.5 py-1 font-sans text-[11px] font-semibold tabular-nums text-white/85 md:hidden">
+                  <Clock size={11} className="text-gold" />
+                  {parts.days > 0 && <span>{parts.days}d</span>}
+                  <span>{pad(parts.hours)}:{pad(parts.minutes)}:{pad(parts.seconds)}</span>
+                </span>
+              )}
               <a
                 href={config.buttonLink || "#"}
                 target={config.buttonLink?.startsWith("http") ? "_blank" : undefined}
                 rel="noopener noreferrer"
-                className="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-gold-grad px-5 py-2.5 text-sm font-semibold text-[oklch(0.18_0.05_280)] shadow-glow-gold transition-smooth hover:scale-[1.02] sm:flex-none"
+                className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-gold-grad px-4 py-2 text-xs font-bold text-[oklch(0.18_0.05_280)] shadow-glow-gold transition-smooth hover:scale-[1.03] sm:px-6 sm:py-2.5 sm:text-sm"
               >
                 {config.buttonText || "Enroll Now"}
               </a>
@@ -123,8 +133,8 @@ export function StickyPromoFooter({ config }: { config: StickyPromoConfig }) {
 
 function TimeBox({ value, label }: { value: number; label: string }) {
   return (
-    <span className="inline-flex items-baseline gap-0.5 rounded-md bg-white/5 px-1.5 py-0.5">
-      <span className="font-semibold">{pad(value)}</span>
+    <span className="inline-flex items-baseline gap-0.5 rounded-md bg-white/5 px-1.5 py-1">
+      <span className="font-semibold tabular-nums">{pad(value)}</span>
       <span className="text-[10px] text-white/50">{label}</span>
     </span>
   );

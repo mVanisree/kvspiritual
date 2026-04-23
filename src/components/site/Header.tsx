@@ -6,11 +6,11 @@ import logo from "@/assets/kv-logo.jpeg";
 const links = [
   { href: "#about", label: "About" },
   { href: "#courses", label: "Courses" },
+  { href: "#store", label: "Store" },
+  { href: "#testimonials", label: "Feedbacks" },
+  { href: "#video-testimonials", label: "Video Feedbacks" },
   { href: "#problems", label: "Problems" },
   { href: "#services", label: "Services" },
-  { href: "#testimonials", label: "Stories" },
-  { href: "#video-testimonials", label: "Video Stories" },
-  { href: "#store", label: "Store" },
   { href: "#contact", label: "Contact" },
 ];
 
@@ -69,7 +69,7 @@ export function Header() {
           </span>
         </a>
 
-        <nav className="hidden items-center gap-6 lg:flex">
+        <nav className="hidden items-center gap-7 lg:flex">
           {links.map((l) => (
             <a
               key={l.href}
@@ -82,7 +82,7 @@ export function Header() {
           ))}
           <Link
             to="/admin"
-            className="text-xs font-medium text-white/40 hover:text-gold transition-smooth"
+            className="text-xs font-medium uppercase tracking-wider text-white/40 hover:text-gold transition-smooth"
           >
             Admin
           </Link>
