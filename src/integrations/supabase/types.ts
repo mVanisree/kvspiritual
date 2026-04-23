@@ -219,8 +219,10 @@ export type Database = {
           id: string
           image_url: string
           image_urls: string[]
+          price: string
           rating: number
           sort_order: number
+          strike_price: string | null
           title: string
           updated_at: string
           whatsapp_message: string | null
@@ -233,8 +235,10 @@ export type Database = {
           id?: string
           image_url?: string
           image_urls?: string[]
+          price?: string
           rating?: number
           sort_order?: number
+          strike_price?: string | null
           title: string
           updated_at?: string
           whatsapp_message?: string | null
@@ -247,8 +251,10 @@ export type Database = {
           id?: string
           image_url?: string
           image_urls?: string[]
+          price?: string
           rating?: number
           sort_order?: number
+          strike_price?: string | null
           title?: string
           updated_at?: string
           whatsapp_message?: string | null

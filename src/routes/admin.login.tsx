@@ -152,6 +152,15 @@ function AdminLogin() {
             )}
           </button>
 
+          <div className="pt-1 text-center">
+            <Link
+              to="/admin/forgot-password"
+              className="text-xs text-white/60 underline-offset-4 transition-smooth hover:text-gold hover:underline"
+            >
+              Forgot Password?
+            </Link>
+          </div>
+
           <p className="pt-1 text-center text-[11px] leading-relaxed text-white/40">
             Restricted area. Only the site administrator can sign in.
           </p>

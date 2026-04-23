@@ -86,6 +86,8 @@ export type Product = {
   description: string;
   feedback: string;
   rating: number | null;
+  price: string;
+  strike_price: string | null;
   whatsapp_number: string | null;
   whatsapp_message: string | null;
   sort_order: number;
@@ -143,6 +145,18 @@ export async function fetchCertifications(): Promise<Certification[]> {
 export async function fetchSetting(key: string): Promise<string | null> {
   const { data } = await supabase.from("site_settings").select("value").eq("key", key).maybeSingle();
   return (data?.value as string | undefined) ?? null;
+}
+
+export async function fetchSettings(keys: string[]): Promise<Record<string, string>> {
+  const { data } = await supabase
+    .from("site_settings")
+    .select("key,value")
+    .in("key", keys);
+  const out: Record<string, string> = {};
+  (data ?? []).forEach((row) => {
+    out[row.key as string] = (row.value as string) ?? "";
+  });
+  return out;
 }
 
 export const SERVICES = [

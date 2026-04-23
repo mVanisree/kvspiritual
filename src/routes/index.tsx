@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import {
   fetchAbout, fetchContact, fetchCourses, fetchProblemCategories, fetchProblems, fetchTestimonials,
-  fetchVideoTestimonials, fetchCertifications, fetchSetting, fetchProducts,
+  fetchVideoTestimonials, fetchCertifications, fetchSetting, fetchSettings, fetchProducts,
   type AboutContent, type ContactInfo, type Course, type Problem, type ProblemCategory, type Testimonial,
   type VideoTestimonial, type Certification, type Product,
 } from "@/lib/queries";
@@ -20,10 +20,20 @@ import { Products } from "@/components/site/Products";
 import { Contact } from "@/components/site/Contact";
 import { Footer } from "@/components/site/Footer";
 import { WhatsAppFloat } from "@/components/site/WhatsAppFloat";
+import { StickyPromoFooter, type StickyPromoConfig } from "@/components/site/StickyPromoFooter";
 
 export const Route = createFileRoute("/")({
   component: Index,
 });
+
+const STICKY_KEYS = [
+  "sticky_enabled",
+  "sticky_program",
+  "sticky_price",
+  "sticky_end_at",
+  "sticky_button_text",
+  "sticky_button_link",
+];
 
 function Index() {
   const [about, setAbout] = useState<AboutContent | null>(null);
@@ -36,6 +46,7 @@ function Index() {
   const [certs, setCerts] = useState<Certification[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [trustText, setTrustText] = useState<string | null>(null);
+  const [sticky, setSticky] = useState<StickyPromoConfig | null>(null);
 
   useEffect(() => {
     Promise.all([
@@ -43,10 +54,19 @@ function Index() {
       fetchTestimonials(), fetchProblemCategories(), fetchProblems(),
       fetchVideoTestimonials(), fetchCertifications(), fetchProducts(),
       fetchSetting("footer_trust_text"),
-    ]).then(([a, c, co, t, cat, p, v, ce, pr, ft]) => {
+      fetchSettings(STICKY_KEYS),
+    ]).then(([a, c, co, t, cat, p, v, ce, pr, ft, ss]) => {
       setAbout(a); setContact(c); setCourses(co);
       setTestimonials(t); setCategories(cat); setProblems(p);
       setVideos(v); setCerts(ce); setProducts(pr); setTrustText(ft);
+      setSticky({
+        enabled: (ss.sticky_enabled ?? "false").toLowerCase() === "true",
+        program: ss.sticky_program ?? "",
+        price: ss.sticky_price ?? "",
+        endAt: ss.sticky_end_at ?? "",
+        buttonText: ss.sticky_button_text ?? "Enroll Now",
+        buttonLink: ss.sticky_button_link ?? "",
+      });
     });
   }, []);
 
@@ -68,6 +88,7 @@ function Index() {
       </main>
       <Footer contact={contact} trustText={trustText} />
       <WhatsAppFloat number={contact?.whatsapp_number || "7036031795"} />
+      {sticky && <StickyPromoFooter config={sticky} />}
     </div>
   );
 }
