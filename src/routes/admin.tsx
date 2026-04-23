@@ -13,17 +13,18 @@ function AdminLayout() {
   const { user, isAdmin, loading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const isLoginRoute = location.pathname === "/admin/login";
+  const PUBLIC_PATHS = ["/admin/login", "/admin/forgot-password", "/admin/reset-password"];
+  const isPublicRoute = PUBLIC_PATHS.includes(location.pathname);
 
   useEffect(() => {
     if (loading) return;
-    if ((!user || !isAdmin) && !isLoginRoute) {
+    if ((!user || !isAdmin) && !isPublicRoute) {
       navigate({ to: "/admin/login", replace: true });
     }
-    if (user && isAdmin && isLoginRoute) {
+    if (user && isAdmin && location.pathname === "/admin/login") {
       navigate({ to: "/admin", replace: true });
     }
-  }, [user, isAdmin, loading, isLoginRoute, navigate]);
+  }, [user, isAdmin, loading, isPublicRoute, location.pathname, navigate]);
 
   // While auth is resolving, show spinner — never render login or dashboard.
   if (loading) {
@@ -37,8 +38,8 @@ function AdminLayout() {
     );
   }
 
-  // Login page renders standalone (no shell) — only after loading completes.
-  if (isLoginRoute) return <Outlet />;
+  // Public auth routes render standalone (no shell) — only after loading completes.
+  if (isPublicRoute) return <Outlet />;
 
   if (!user || !isAdmin) {
     return (
