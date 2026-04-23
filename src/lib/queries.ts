@@ -147,6 +147,18 @@ export async function fetchSetting(key: string): Promise<string | null> {
   return (data?.value as string | undefined) ?? null;
 }
 
+export async function fetchSettings(keys: string[]): Promise<Record<string, string>> {
+  const { data } = await supabase
+    .from("site_settings")
+    .select("key,value")
+    .in("key", keys);
+  const out: Record<string, string> = {};
+  (data ?? []).forEach((row) => {
+    out[row.key as string] = (row.value as string) ?? "";
+  });
+  return out;
+}
+
 export const SERVICES = [
   "Mindset Healing",
   "Ho'oponopono",
