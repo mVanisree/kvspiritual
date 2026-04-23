@@ -86,6 +86,8 @@ export type Product = {
   description: string;
   feedback: string;
   rating: number | null;
+  price: string;
+  strike_price: string | null;
   whatsapp_number: string | null;
   whatsapp_message: string | null;
   sort_order: number;
