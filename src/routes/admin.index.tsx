@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import {
   fetchAbout, fetchContact, fetchCourses, fetchProblemCategories, fetchProblems, fetchTestimonials,
-  fetchVideoTestimonials, fetchCertifications, fetchSetting, fetchProducts,
+  fetchVideoTestimonials, fetchCertifications, fetchSetting, fetchSettings, fetchProducts,
   toEmbedUrl,
   type AboutContent, type ContactInfo, type Course, type Problem, type ProblemCategory, type Testimonial,
   type VideoTestimonial, type Certification, type Product,
@@ -16,7 +16,7 @@ export const Route = createFileRoute("/admin/")({
 
 type Tab =
   | "about" | "courses" | "testimonials" | "videos" | "products"
-  | "problems" | "certifications" | "footer" | "contact" | "password";
+  | "problems" | "certifications" | "footer" | "sticky" | "contact" | "password";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "about", label: "About" },
@@ -27,6 +27,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "problems", label: "Problems" },
   { id: "certifications", label: "Certifications" },
   { id: "footer", label: "Footer" },
+  { id: "sticky", label: "Sticky Footer" },
   { id: "contact", label: "Contact" },
   { id: "password", label: "Password" },
 ];
@@ -65,6 +66,7 @@ function AdminDashboard() {
         {tab === "problems" && <ProblemsEditor />}
         {tab === "certifications" && <CertificationsEditor />}
         {tab === "footer" && <FooterEditor />}
+        {tab === "sticky" && <StickyFooterEditor />}
         {tab === "contact" && <ContactEditor />}
         {tab === "password" && <PasswordEditor />}
       </div>
