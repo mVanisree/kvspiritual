@@ -1024,3 +1024,165 @@ function ProductsEditor() {
     </div>
   );
 }
+
+/* ============ Sticky Promo Footer ============ */
+
+const STICKY_KEYS = [
+  "sticky_enabled",
+  "sticky_program",
+  "sticky_price",
+  "sticky_end_at",
+  "sticky_button_text",
+  "sticky_button_link",
+];
+
+type StickyForm = {
+  enabled: boolean;
+  program: string;
+  price: string;
+  endAt: string; // datetime-local string (no timezone)
+  buttonText: string;
+  buttonLink: string;
+};
+
+// Convert ISO string ↔ datetime-local input value (YYYY-MM-DDTHH:mm)
+function isoToLocalInput(iso: string): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (!Number.isFinite(d.getTime())) return "";
+  const off = d.getTimezoneOffset();
+  const local = new Date(d.getTime() - off * 60000);
+  return local.toISOString().slice(0, 16);
+}
+function localInputToIso(local: string): string {
+  if (!local) return "";
+  const d = new Date(local);
+  if (!Number.isFinite(d.getTime())) return "";
+  return d.toISOString();
+}
+
+function StickyFooterEditor() {
+  const [form, setForm] = useState<StickyForm | null>(null);
+  const [msg, setMsg] = useState(""); const [err, setErr] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    fetchSettings(STICKY_KEYS).then((s) => {
+      setForm({
+        enabled: (s.sticky_enabled ?? "false").toLowerCase() === "true",
+        program: s.sticky_program ?? "",
+        price: s.sticky_price ?? "",
+        endAt: isoToLocalInput(s.sticky_end_at ?? ""),
+        buttonText: s.sticky_button_text ?? "Enroll Now",
+        buttonLink: s.sticky_button_link ?? "",
+      });
+    });
+  }, []);
+
+  const update = (patch: Partial<StickyForm>) =>
+    setForm((f) => (f ? { ...f, ...patch } : f));
+
+  const save = async () => {
+    if (!form) return;
+    setMsg(""); setErr("");
+    if (form.enabled && !form.program.trim()) { setErr("Program name is required when enabled."); return; }
+    if (form.enabled && !form.buttonText.trim()) { setErr("Button text is required when enabled."); return; }
+    if (form.enabled && !form.buttonLink.trim()) { setErr("Button link is required when enabled."); return; }
+
+    setSaving(true);
+    try {
+      const rows = [
+        { key: "sticky_enabled", value: form.enabled ? "true" : "false" },
+        { key: "sticky_program", value: form.program },
+        { key: "sticky_price", value: form.price },
+        { key: "sticky_end_at", value: localInputToIso(form.endAt) },
+        { key: "sticky_button_text", value: form.buttonText },
+        { key: "sticky_button_link", value: form.buttonLink },
+      ];
+      const { error } = await supabase
+        .from("site_settings")
+        .upsert(rows, { onConflict: "key" });
+      if (error) setErr(error.message); else setMsg("Sticky footer settings saved ✓");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (!form) return <div className="text-muted-foreground">Loading…</div>;
+
+  const endPreview = form.endAt
+    ? new Date(localInputToIso(form.endAt)).toLocaleString()
+    : "—";
+
+  return (
+    <div className={cardCls + " max-w-3xl space-y-5"}>
+      <div className="flex items-start justify-between gap-4 rounded-xl border border-border bg-secondary/30 p-4">
+        <div>
+          <p className="font-semibold text-foreground">Show sticky footer on website</p>
+          <p className="text-xs text-muted-foreground">
+            Toggle off to hide the bar without losing your settings.
+          </p>
+        </div>
+        <label className="relative inline-flex shrink-0 cursor-pointer items-center">
+          <input
+            type="checkbox"
+            className="peer sr-only"
+            checked={form.enabled}
+            onChange={(e) => update({ enabled: e.target.checked })}
+          />
+          <div className="h-7 w-12 rounded-full bg-muted transition peer-checked:bg-gold-grad" />
+          <span className="absolute left-1 top-1 h-5 w-5 rounded-full bg-white shadow transition peer-checked:translate-x-5" />
+        </label>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="sm:col-span-2">
+          <label className={labelCls}>Program / Offer Name</label>
+          <input className={inputCls + " mt-1"} value={form.program}
+                 placeholder="e.g. Spiritual Mastery Program"
+                 onChange={(e) => update({ program: e.target.value })} />
+        </div>
+        <div>
+          <label className={labelCls}>Price</label>
+          <input className={inputCls + " mt-1"} value={form.price}
+                 placeholder="₹1,999"
+                 onChange={(e) => update({ price: e.target.value })} />
+        </div>
+        <div>
+          <label className={labelCls}>Countdown Ends At</label>
+          <input
+            type="datetime-local"
+            className={inputCls + " mt-1"}
+            value={form.endAt}
+            onChange={(e) => update({ endAt: e.target.value })}
+          />
+          <p className="mt-1 text-[11px] text-muted-foreground">
+            Bar auto-hides once timer reaches zero. Leave blank to hide the timer.
+          </p>
+        </div>
+        <div>
+          <label className={labelCls}>Button Text</label>
+          <input className={inputCls + " mt-1"} value={form.buttonText}
+                 placeholder="Enroll Now"
+                 onChange={(e) => update({ buttonText: e.target.value })} />
+        </div>
+        <div>
+          <label className={labelCls}>Button Link (WhatsApp / checkout URL)</label>
+          <input className={inputCls + " mt-1"} value={form.buttonLink}
+                 placeholder="https://wa.me/917036031795?text=…"
+                 onChange={(e) => update({ buttonLink: e.target.value })} />
+        </div>
+      </div>
+
+      <div className="rounded-xl border border-border bg-secondary/30 p-4 text-xs text-muted-foreground">
+        <div><span className="font-medium text-foreground">Status:</span> {form.enabled ? "Visible on site" : "Hidden"}</div>
+        <div><span className="font-medium text-foreground">Countdown ends:</span> {endPreview}</div>
+      </div>
+
+      <Notice msg={msg} /> <Notice msg={err} kind="err" />
+      <button onClick={save} disabled={saving} className={btnPrimary + " disabled:opacity-50"}>
+        <Save size={14} /> {saving ? "Saving…" : "Save Sticky Footer"}
+      </button>
+    </div>
+  );
+}
