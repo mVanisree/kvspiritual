@@ -854,11 +854,14 @@ function ProductsEditor() {
     const imgs = (p.image_urls && p.image_urls.length > 0) ? p.image_urls : (p.image_url ? [p.image_url] : []);
     if (!p.title?.trim()) { setErr("Title is required."); return; }
     if (!p.description?.trim()) { setErr("Description is required."); return; }
+    if (!p.price?.trim()) { setErr("Price is required."); return; }
     if (imgs.length < 1) { setErr("At least 1 image is required."); return; }
     if (imgs.length > 3) { setErr("Maximum 3 images allowed."); return; }
     const { error } = await supabase.from("products").update({
       image_url: imgs[0], image_urls: imgs,
       title: p.title, description: p.description,
+      price: p.price.trim(),
+      strike_price: p.strike_price?.trim() ? p.strike_price.trim() : null,
       feedback: p.feedback ?? "", rating: (p.rating ?? null) as number,
       whatsapp_number: p.whatsapp_number?.trim() || null,
       whatsapp_message: p.whatsapp_message?.trim() || null,
