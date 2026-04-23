@@ -46,9 +46,11 @@ export function Hero() {
           className="mt-8 max-w-2xl text-lg leading-relaxed text-white/75 sm:text-xl"
         >
           A sacred space created for those who are ready to{" "}
-          <span className="text-gold-soft">heal</span>,{" "}
-          <span className="text-gold-soft">grow</span>, and{" "}
-          <span className="text-gold-soft">manifest</span>.
+          <span className="font-medium text-gold-soft">Heal</span>
+          <span className="mx-2 text-gold/60">·</span>
+          <span className="font-medium text-gold-soft">Align</span>
+          <span className="mx-2 text-gold/60">·</span>
+          <span className="font-medium text-gold-soft">Manifest</span>
         </motion.p>
 
         <motion.div
