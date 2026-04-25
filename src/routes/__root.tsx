@@ -51,7 +51,7 @@ export const Route = createRootRoute({
     scripts: [
       {
         children:
-          "(function(){var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap';l.media='print';l.onload=function(){l.media='all'};document.head.appendChild(l);})();",
+          "(function(){var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700;800&display=swap';l.media='print';l.onload=function(){l.media='all'};document.head.appendChild(l);})();",
       },
     ],
   }),
