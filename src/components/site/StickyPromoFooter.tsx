@@ -81,7 +81,7 @@ export function StickyPromoFooter({ config }: { config: StickyPromoConfig }) {
             {parts && (
               <div className="hidden items-center gap-1.5 text-white/90 md:flex">
                 <Clock size={14} className="text-gold" />
-                <div className="flex items-center gap-1 font-sans text-sm tabular-nums">
+                <div className="flex items-center gap-1 font-num text-sm">
                   {parts.days > 0 && (
                     <>
                       <TimeBox value={parts.days} label="d" />
