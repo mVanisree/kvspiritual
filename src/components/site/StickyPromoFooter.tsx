@@ -134,8 +134,8 @@ export function StickyPromoFooter({ config }: { config: StickyPromoConfig }) {
 function TimeBox({ value, label }: { value: number; label: string }) {
   return (
     <span className="inline-flex items-baseline gap-0.5 rounded-md bg-white/5 px-1.5 py-1">
-      <span className="font-semibold tabular-nums">{pad(value)}</span>
-      <span className="text-[10px] text-white/50">{label}</span>
+      <span className="font-num font-bold text-white">{pad(value)}</span>
+      <span className="text-[10px] font-sans text-white/50">{label}</span>
     </span>
   );
 }
