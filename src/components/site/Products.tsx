@@ -31,7 +31,9 @@ function ProductCard({ p }: { p: Product }) {
     ? p.image_urls.filter(Boolean)
     : (p.image_url ? [p.image_url] : []);
   const [idx, setIdx] = useState(0);
+  const [expanded, setExpanded] = useState(false);
   const rating = p.rating ?? 0;
+  const isLongDescription = (p.description?.length ?? 0) > 90;
 
   const number = (p.whatsapp_number || DEFAULT_BUY_NUMBER).replace(/\D/g, "");
   const message = p.whatsapp_message || `Hi I want to buy ${p.title}`;
@@ -118,9 +120,27 @@ function ProductCard({ p }: { p: Product }) {
         )}
 
         {p.description && (
-          <p className="mt-1.5 line-clamp-3 text-xs leading-relaxed text-muted-foreground sm:text-[13px]">
-            {p.description}
-          </p>
+          <div className="mt-1.5">
+            <p
+              className={`text-xs leading-relaxed text-muted-foreground transition-all sm:text-[13px] ${
+                expanded ? "" : "line-clamp-2"
+              }`}
+            >
+              {p.description}
+            </p>
+            {isLongDescription && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setExpanded((v) => !v);
+                }}
+                className="mt-1 text-[11px] font-semibold text-gold hover:underline sm:text-xs"
+              >
+                {expanded ? "Read Less" : "Read More"}
+              </button>
+            )}
+          </div>
         )}
 
         {/* Pricing */}
