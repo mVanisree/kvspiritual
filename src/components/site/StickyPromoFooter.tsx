@@ -69,7 +69,7 @@ export function StickyPromoFooter({ config }: { config: StickyPromoConfig }) {
                 {config.price && (
                   <p className="mt-0.5 flex items-baseline gap-1.5 text-[11px] text-white/60 sm:text-xs">
                     <span>From</span>
-                    <span className="font-sans text-base font-extrabold tracking-tight text-gold tabular-nums sm:text-lg">
+                    <span className="font-num text-base font-extrabold tracking-tight text-gold sm:text-lg">
                       {config.price}
                     </span>
                   </p>
@@ -81,7 +81,7 @@ export function StickyPromoFooter({ config }: { config: StickyPromoConfig }) {
             {parts && (
               <div className="hidden items-center gap-1.5 text-white/90 md:flex">
                 <Clock size={14} className="text-gold" />
-                <div className="flex items-center gap-1 font-sans text-sm tabular-nums">
+                <div className="flex items-center gap-1 font-num text-sm">
                   {parts.days > 0 && (
                     <>
                       <TimeBox value={parts.days} label="d" />
@@ -101,7 +101,7 @@ export function StickyPromoFooter({ config }: { config: StickyPromoConfig }) {
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
               {/* Compact mobile timer */}
               {parts && (
-                <span className="inline-flex items-center gap-1 rounded-md bg-white/5 px-1.5 py-1 font-sans text-[11px] font-semibold tabular-nums text-white/85 md:hidden">
+                <span className="inline-flex items-center gap-1 rounded-md bg-white/5 px-1.5 py-1 font-num text-[11px] font-semibold text-white/90 md:hidden">
                   <Clock size={11} className="text-gold" />
                   {parts.days > 0 && <span>{parts.days}d</span>}
                   <span>{pad(parts.hours)}:{pad(parts.minutes)}:{pad(parts.seconds)}</span>
@@ -134,8 +134,8 @@ export function StickyPromoFooter({ config }: { config: StickyPromoConfig }) {
 function TimeBox({ value, label }: { value: number; label: string }) {
   return (
     <span className="inline-flex items-baseline gap-0.5 rounded-md bg-white/5 px-1.5 py-1">
-      <span className="font-semibold tabular-nums">{pad(value)}</span>
-      <span className="text-[10px] text-white/50">{label}</span>
+      <span className="font-num font-bold text-white">{pad(value)}</span>
+      <span className="text-[10px] font-sans text-white/50">{label}</span>
     </span>
   );
 }

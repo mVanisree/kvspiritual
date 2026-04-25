@@ -8,7 +8,7 @@ export function WhatsAppFloat({ number }: { number: string }) {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat on WhatsApp"
-      className="fixed bottom-6 right-6 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-elegant transition-smooth hover:scale-110"
+      className="fixed right-4 z-[55] flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-elegant transition-smooth hover:scale-110 sm:right-6 bottom-[100px] sm:bottom-[112px]"
       style={{ boxShadow: "0 8px 30px -8px #25D366aa" }}
     >
       <MessageCircle size={26} fill="currentColor" />

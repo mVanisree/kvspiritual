@@ -152,6 +152,12 @@ img, video, iframe {
 
 @layer utilities {
   .font-display { font-family: var(--font-display); }
+  .font-num {
+    font-family: "JetBrains Mono", "SF Mono", ui-monospace, "Menlo", monospace;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1, "ss01" 1;
+    letter-spacing: -0.01em;
+  }
   .bg-hero { background: var(--gradient-hero); }
   .bg-indigo-grad { background: var(--gradient-indigo); }
   .bg-gold-grad { background: var(--gradient-gold); }

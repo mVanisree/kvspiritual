@@ -118,21 +118,21 @@ function ProductCard({ p }: { p: Product }) {
         )}
 
         {p.description && (
-          <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+          <p className="mt-1.5 line-clamp-3 text-xs leading-relaxed text-muted-foreground sm:text-[13px]">
             {p.description}
           </p>
         )}
 
         {/* Pricing */}
         {(p.price || p.strike_price) && (
-          <div className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+          <div className="mt-3 flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
             {p.price && (
-              <span className="font-sans text-xl font-extrabold tracking-tight text-gold tabular-nums sm:text-2xl">
+              <span className="font-num text-2xl font-extrabold tracking-tight text-gold sm:text-[26px]">
                 {displayPrice(p.price)}
               </span>
             )}
             {p.strike_price && (
-              <span className="font-sans text-xs text-muted-foreground line-through tabular-nums sm:text-sm">
+              <span className="font-num text-sm font-medium text-muted-foreground/70 line-through sm:text-base">
                 {displayPrice(p.strike_price)}
               </span>
             )}
