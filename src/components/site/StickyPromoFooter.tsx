@@ -101,7 +101,7 @@ export function StickyPromoFooter({ config }: { config: StickyPromoConfig }) {
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
               {/* Compact mobile timer */}
               {parts && (
-                <span className="inline-flex items-center gap-1 rounded-md bg-white/5 px-1.5 py-1 font-sans text-[11px] font-semibold tabular-nums text-white/85 md:hidden">
+                <span className="inline-flex items-center gap-1 rounded-md bg-white/5 px-1.5 py-1 font-num text-[11px] font-semibold text-white/90 md:hidden">
                   <Clock size={11} className="text-gold" />
                   {parts.days > 0 && <span>{parts.days}d</span>}
                   <span>{pad(parts.hours)}:{pad(parts.minutes)}:{pad(parts.seconds)}</span>
