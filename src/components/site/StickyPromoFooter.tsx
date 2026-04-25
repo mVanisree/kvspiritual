@@ -69,7 +69,7 @@ export function StickyPromoFooter({ config }: { config: StickyPromoConfig }) {
                 {config.price && (
                   <p className="mt-0.5 flex items-baseline gap-1.5 text-[11px] text-white/60 sm:text-xs">
                     <span>From</span>
-                    <span className="font-sans text-base font-extrabold tracking-tight text-gold tabular-nums sm:text-lg">
+                    <span className="font-num text-base font-extrabold tracking-tight text-gold sm:text-lg">
                       {config.price}
                     </span>
                   </p>
